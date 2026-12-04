@@ -1,0 +1,22 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        UV_VERSION: "0.13.12"
+
+    ports:
+      - "8000:8000"
+
+    environment:
+      DATABASE_URL: sqlite:////data/app.db
+      SECRET_KEY: "${SECRET_KEY}"
+
+    volumes:
+      - app-data:/data
+
+    restart: unless-stopped
+
+volumes:
+  app-data:
