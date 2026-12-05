@@ -2,6 +2,7 @@ from flask import Flask
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+
 def init_extensions(app: Flask):
     engine = create_engine(
         app.config["DATABASE_URL"],

@@ -1,0 +1,48 @@
+# Git / CI / редакторы / ОС
+.git
+.github
+.gitignore
+.gitattributes
+.idea
+.vscode
+*.swp
+.DS_Store
+
+# Локальное окружение и секреты
+.env
+.env.*
+!.env.example
+mise.toml
+
+# Node / pnpm
+**/node_modules
+frontend/dist
+**/*.log
+.pnpm-store
+
+# Python / uv
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+.coverage
+.coverage.*
+htmlcov
+coverage.xml
+
+# Локальная БД
+backend/instance
+*.db
+*.sqlite
+*.sqlite3
+
+# Не нужно для сборки образа
+spec
+README.md
+**/README.md
+Makefile
+compose.yml
+Dockerfile
+.dockerignore

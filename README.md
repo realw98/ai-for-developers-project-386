@@ -34,13 +34,31 @@ Backend: Python, flask, SQLAlchemy + Alembic, SQLite.
 
 ```bash
 git clone https://github.com/realw98/ai-for-developers-project-386.git
+
 cd ai-for-developers-project-386
+
+make install
 ```
 
 
 ## Использование
 
-TODO
+### Development
+This will start frontend and backed dev servers in parallel
+```bash
+make dev
+```
+
+OR
+run servers separately in different terminals
+```bash
+make dev-backend
+
+make dev-frontend
+```
+
+### Build for production
+
 
 ---
 

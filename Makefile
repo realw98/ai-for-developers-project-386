@@ -2,6 +2,7 @@
 
 FRONTEND_DIR := frontend
 BACKEND_DIR := backend
+UV_VERSION ?= 0.13.12
 
 install-mise:
 	@echo "===> Install mise dependencies"
@@ -51,8 +52,24 @@ lint-frontend:
 
 lint-backend:
 	@echo "===> Running backend linter"
-	cd $(BACKEND_DIR)
-#	uv run ruff check .
-	@echo "Not implemented yet"
+	cd $(BACKEND_DIR) && uv run ruff check .
 
 lint: lint-frontend lint-backend
+
+fix-lint-frontend:
+	@echo "===> Fixing frontend linter issues"
+	cd $(FRONTEND_DIR) && pnpm lint --fix
+
+fix-lint-backend:
+	@echo "===> Fixing backend linter issues"
+	cd $(BACKEND_DIR) && uv run ruff check . --fix
+
+fix-lint: fix-lint-frontend fix-lint-backend
+
+build-docker:
+	@echo "===> Building Docker image"
+	UV_VERSION="$(UV_VERSION)" docker compose build
+
+run-docker:
+	@echo "===> Running Docker container"
+	UV_VERSION="$(UV_VERSION)" docker compose up --build --remove-orphans --renew-anon-volumes

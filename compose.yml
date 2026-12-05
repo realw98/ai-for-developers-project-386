@@ -2,9 +2,9 @@ services:
   app:
     build:
       context: .
-      dockerfile: docker/Dockerfile
+      dockerfile: Dockerfile
       args:
-        UV_VERSION: "0.13.12"
+        UV_VERSION: "${UV_VERSION:-0.13.12}"
 
     ports:
       - "8000:8000"

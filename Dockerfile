@@ -4,19 +4,17 @@ WORKDIR /app
 
 RUN corepack enable
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY frontend/package.json frontend/package.json
-COPY spec/package.json spec/package.json
 
 RUN pnpm install --frozen-lockfile
 
 COPY frontend ./frontend
-COPY spec ./spec
 
-RUN pnpm --filter frontend build
+RUN cd frontend && pnpm build
 
 # Backend runtime
-FROM python:3.13-slim AS production
+FROM python:3.14-slim AS production
 WORKDIR /app/backend
 
 ENV PYTHONDONTWRITEBYTECODE=1
