@@ -1,4 +1,6 @@
-.PHONY: install install-frontend install-backend dev dev-frontend dev-backend lint lint-frontend
+.PHONY: install install-frontend install-backend install-hooks dev dev-frontend \
+	dev-backend lint lint-frontend check check-dockerfile check-agent-config \
+	check-vulnerabilities check-secrets
 
 FRONTEND_DIR := frontend
 BACKEND_DIR := backend
@@ -16,7 +18,11 @@ install-backend:
 	@echo "===> Install backend dependencies"
 	cd $(BACKEND_DIR) &&  uv sync --locked --all-groups
 
-install: install-mise install-frontend install-backend
+install: install-mise install-frontend install-backend install-hooks
+
+install-hooks:
+	@echo "===> Installing Git hooks"
+	hk install --mise
 
 dev:
 	@trap 'kill 0' INT TERM EXIT; \
@@ -55,6 +61,24 @@ lint-backend:
 	cd $(BACKEND_DIR) && uv run ruff check .
 
 lint: lint-frontend lint-backend
+
+check: lint test build check-dockerfile check-agent-config check-vulnerabilities check-secrets
+
+check-dockerfile:
+	@echo "===> Linting Dockerfile"
+	hadolint --failure-threshold info Dockerfile
+
+check-agent-config:
+	@echo "===> Linting agent instructions"
+	agnix --strict AGENTS.md
+
+check-vulnerabilities:
+	@echo "===> Scanning dependency lockfiles for vulnerabilities"
+	osv-scanner scan source --lockfile=pnpm-lock.yaml --lockfile=backend/uv.lock
+
+check-secrets:
+	@echo "===> Scanning Git history for secrets"
+	betterleaks git . --redact=100
 
 fix-lint-frontend:
 	@echo "===> Fixing frontend linter issues"

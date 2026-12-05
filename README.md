@@ -40,6 +40,17 @@ cd ai-for-developers-project-386
 make install
 ```
 
+This installs the pinned project tools, dependencies, and local Git hooks.
+
+## Quality checks
+
+Run the complete set of checks before finishing a change:
+
+```bash
+make check
+```
+
+The same command runs in the quality-gates GitHub Actions workflow. Security scans also run weekly.
 
 ## Использование
 

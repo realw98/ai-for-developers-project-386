@@ -1,0 +1,44 @@
+amends "hk:/Config.pkl"
+
+hooks {
+  ["pre-commit"] {
+    steps {
+      ["frontend-lint"] {
+        dir = "frontend"
+        glob = List("**/*.ts", "**/*.tsx")
+        check = "pnpm exec oxlint {{files}}"
+      }
+      ["backend-lint"] {
+        dir = "backend"
+        glob = "**/*.py"
+        check = "uv run ruff check {{files}}"
+      }
+      ["dockerfile-lint"] {
+        glob = "Dockerfile"
+        check = "hadolint --failure-threshold info {{files}}"
+      }
+      ["agent-config"] {
+        glob = "AGENTS.md"
+        check = "agnix --strict {{files}}"
+      }
+      ["staged-secrets"] {
+        condition = "git.staged_files != []"
+        check = "betterleaks git . --staged --redact=100"
+      }
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ["quality-check"] {
+        check = "make check"
+      }
+    }
+  }
+  ["check"] {
+    steps {
+      ["quality-check"] {
+        check = "make check"
+      }
+    }
+  }
+}

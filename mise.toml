@@ -1,8 +1,13 @@
 [tools]
-node = "26"
-python = "3.14"
-pnpm = "12"
+node = "26.13.1"
+python = "3.14.10"
+pnpm = "12.22.0"
 uv = "0.13.12"
+"github:jdx/hk" = "2.15.0"
+"github:google/osv-scanner" = "2.7.1"
+"github:betterleaks/betterleaks" = "1.10.1"
+"github:hadolint/hadolint" = "2.15.1"
+"github:agent-sh/agnix" = "0.63.0"
 
 [env]
 PYTHONUNBUFFERED = "1"

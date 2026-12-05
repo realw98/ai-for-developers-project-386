@@ -11,7 +11,8 @@ RUN pnpm install --frozen-lockfile
 
 COPY frontend ./frontend
 
-RUN cd frontend && pnpm build
+WORKDIR /app/frontend
+RUN pnpm build
 
 # Backend runtime
 FROM python:3.14-slim AS production
