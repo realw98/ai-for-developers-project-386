@@ -90,6 +90,10 @@ fix-lint-backend:
 
 fix-lint: fix-lint-frontend fix-lint-backend
 
+migrate:
+	@echo "===> Running database migrations"
+	cd $(BACKEND_DIR) && uv run alembic upgrade head
+
 build-docker:
 	@echo "===> Building Docker image"
 	UV_VERSION="$(UV_VERSION)" docker compose build

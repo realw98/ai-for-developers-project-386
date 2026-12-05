@@ -1,0 +1,27 @@
+# Инструкции для агентов
+
+## Project Overview
+
+Календарь бронирования звонков: frontend на React/Vite и API на Flask.
+
+## Структура проекта
+
+- Frontend находится в `frontend/` (Vite/React), backend — в `backend/` (Flask); фабрика приложения — `backend/app:create_app`.
+
+## Команды и ограничения
+
+- Используй `make install` для установки закреплённых инструментов и зависимостей. 
+- `make dev` запускает оба сервера в режиме разработчика; Vite проксирует `/api` на Flask (`127.0.0.1:5000`).
+- В production режиме Flask проксирует собранный frontend. 
+- И в production и в development режиме у API и фронтенда одинаковый origin, поэтому заботиться о CORS не нужно.
+- Перед завершением запускай `make check`: он выполняет lint, тесты, frontend build и проверки Dockerfile, инструкций, зависимостей и секретов. Для отдельных проверок есть `make lint-frontend`, `make lint-backend`, `make test-frontend`, `make test-backend`.
+- Для одного теста: `cd frontend && pnpm test -- src/pages/home-page.test.tsx` или `cd backend && uv run pytest tests/test_health.py::test_health`.
+- `frontend/dist/` — генерируемая сборка: меняй исходники в `frontend/src/`, не сборочные файлы. Backend отдаёт эту сборку.
+- Docker при старте применяет миграции через Alembic перед запуском Gunicorn.
+- Не отключай lint- и security-проверки ради прохождения CI; исключения должны быть узкими и согласованными с человеком.
+- `.github/workflows/hexlet-check.yml` автоматически используется проверками Хекслета — не удаляй и не редактируй его.
+
+## Коммиты
+
+Формат — [Conventional Commits](https://www.conventionalcommits.org/ru/): `feat:`, `fix:`, `chore:`,
+`docs:`, `test:`, `refactor:`. 
