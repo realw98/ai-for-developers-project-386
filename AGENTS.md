@@ -4,9 +4,12 @@
 
 Календарь бронирования звонков: frontend на React/Vite и API на Flask.
 
-## Структура проекта
+## Структура проекта и стек
 
-- Frontend находится в `frontend/` (Vite/React), backend — в `backend/` (Flask); фабрика приложения — `backend/app:create_app`.
+- Frontend находится в `frontend/` (Vite/React), backend — в `backend/` (Flask/SQLAlchemy); фабрика приложения — `backend/app:create_app`.
+- Во frontend используются компоненты shadecn/ui, которые установлены в frontend/src/components/ui, при необходиомсти предлагай доустановить нужные компоненты. вместо того чтобы создавать их с нуля
+- В `spec/` находится контракт API в формате TypeSpec, из которого генерируется OpenAPI спецификация
+
 
 ## Команды и ограничения
 

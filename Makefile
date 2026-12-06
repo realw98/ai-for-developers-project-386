@@ -4,6 +4,7 @@
 
 FRONTEND_DIR := frontend
 BACKEND_DIR := backend
+SPEC_DIR := spec
 UV_VERSION ?= 0.13.12
 
 install-mise:
@@ -18,7 +19,12 @@ install-backend:
 	@echo "===> Install backend dependencies"
 	cd $(BACKEND_DIR) &&  uv sync --locked --all-groups
 
-install: install-mise install-frontend install-backend install-hooks
+install-spec:
+	@echo "===> Install spec dependencies"
+	cd $(SPEC_DIR) && pnpm install --frozen-lockfile
+
+install: install-mise install-frontend install-backend install-spec install-hooks
+	@echo "===> Installation complete"
 
 install-hooks:
 	@echo "===> Installing Git hooks"
@@ -38,9 +44,16 @@ dev-backend:
 	@echo "===> Starting backend development server"
 	cd $(BACKEND_DIR) && uv run flask --app app:create_app run --debug --host 0.0.0.0 --port 5000
 
-build:
+build-frontend:
 	@echo "===> Building frontend"
 	cd $(FRONTEND_DIR) && pnpm build
+
+build-openapi:
+	@echo "===> Building OpenAPI spec"
+	cd $(SPEC_DIR) && pnpm run generate
+
+build: build-openapi build-frontend 
+	@echo "===> Build complete"
 
 test-frontend:
 	@echo "===> Running frontend tests"
@@ -62,7 +75,8 @@ lint-backend:
 
 lint: lint-frontend lint-backend
 
-check: lint test build check-dockerfile check-agent-config check-vulnerabilities check-secrets
+check: lint test build check-spec check-dockerfile check-agent-config check-vulnerabilities check-secrets
+	@echo "===> All checks passed"
 
 check-dockerfile:
 	@echo "===> Linting Dockerfile"
@@ -79,6 +93,11 @@ check-vulnerabilities:
 check-secrets:
 	@echo "===> Scanning Git history for secrets"
 	betterleaks git . --redact=100
+
+check-spec:
+	@echo "===> Check TypeSpec"
+	cd $(SPEC_DIR) && pnpm run check
+
 
 fix-lint-frontend:
 	@echo "===> Fixing frontend linter issues"

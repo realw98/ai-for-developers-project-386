@@ -1,0 +1,11 @@
+kind: project
+entrypoint: main.tsp
+
+emit:
+  - "@typespec/openapi3"
+
+options:
+  "@typespec/openapi3":
+    output-file: "{project-root}/openapi.yaml"
+    openapi-versions:
+      - 3.1.0
