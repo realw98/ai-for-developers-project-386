@@ -2,14 +2,13 @@
 
 ## Project Overview
 
-Календарь бронирования звонков: frontend на React/Vite и API на Flask.
+Календарь бронирования звонков: frontend на React/Vite и API на Flask. Общее описание функциональности находится в `README.md`
 
 ## Структура проекта и стек
 
 - Frontend находится в `frontend/` (Vite/React), backend — в `backend/` (Flask/SQLAlchemy); фабрика приложения — `backend/app:create_app`.
 - Во frontend используются компоненты shadecn/ui, которые установлены в frontend/src/components/ui, при необходиомсти предлагай доустановить нужные компоненты. вместо того чтобы создавать их с нуля
-- В `spec/` находится контракт API в формате TypeSpec, из которого генерируется OpenAPI спецификация
-
+- Контракт API описан в TypeSpec в `spec/`; из него генерируется `spec/openapi.yaml`. Frontend SDK генерируется из OpenAPI в `frontend/src/generated/` с настройками из `frontend/openapi-ts.config.ts`. Backend-модели генерируются из той же OpenAPI-спецификации в `backend/app/generated/models.py`.
 
 ## Команды и ограничения
 
@@ -17,9 +16,12 @@
 - `make dev` запускает оба сервера в режиме разработчика; Vite проксирует `/api` на Flask (`127.0.0.1:5000`).
 - В production режиме Flask проксирует собранный frontend. 
 - И в production и в development режиме у API и фронтенда одинаковый origin, поэтому заботиться о CORS не нужно.
+- После изменения TypeSpec-контракта пересобери OpenAPI и оба SDK по порядку: `make build-openapi`, затем `make build-frontend-sdk` и `make build-backend-sdk`. `make build` выполняет генерацию OpenAPI и обоих SDK, а затем сборку frontend.
 - Перед завершением запускай `make check`: он выполняет lint, тесты, frontend build и проверки Dockerfile, инструкций, зависимостей и секретов. Для отдельных проверок есть `make lint-frontend`, `make lint-backend`, `make test-frontend`, `make test-backend`.
 - Для одного теста: `cd frontend && pnpm test -- src/pages/home-page.test.tsx` или `cd backend && uv run pytest tests/test_health.py::test_health`.
 - `frontend/dist/` — генерируемая сборка: меняй исходники в `frontend/src/`, не сборочные файлы. Backend отдаёт эту сборку.
+- Файлы `frontend/src/generated/` — результат генерации SDK; обновляй их командами сборки, не редактируй вручную.
+- `backend/app/generated/models.py` — сгенерированные Pydantic-модели; обновляй их через `make build-backend-sdk`, не редактируй вручную.
 - Docker при старте применяет миграции через Alembic перед запуском Gunicorn.
 - Не отключай lint- и security-проверки ради прохождения CI; исключения должны быть узкими и согласованными с человеком.
 - `.github/workflows/hexlet-check.yml` автоматически используется проверками Хекслета — не удаляй и не редактируй его.

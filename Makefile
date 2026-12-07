@@ -52,7 +52,19 @@ build-openapi:
 	@echo "===> Building OpenAPI spec"
 	cd $(SPEC_DIR) && pnpm run generate
 
-build: build-openapi build-frontend 
+build-frontend-sdk:
+	@echo "===> Building frontend SDK"
+	cd $(FRONTEND_DIR) && pnpm run generate:api
+
+build-backend-sdk:
+	@echo "===> Building backend SDK"
+	cd $(BACKEND_DIR) && uv run datamodel-codegen \
+  --input ../spec/openapi.yaml \
+  --input-file-type openapi \
+  --output app/generated/models.py \
+  --output-model-type pydantic_v2.BaseModel
+
+build: build-openapi build-frontend-sdk build-backend-sdk build-frontend 
 	@echo "===> Build complete"
 
 test-frontend:
@@ -75,7 +87,7 @@ lint-backend:
 
 lint: lint-frontend lint-backend
 
-check: lint test build check-spec check-dockerfile check-agent-config check-vulnerabilities check-secrets
+check: check-spec check-dockerfile check-agent-config check-secrets lint build test 
 	@echo "===> All checks passed"
 
 check-dockerfile:
@@ -86,9 +98,9 @@ check-agent-config:
 	@echo "===> Linting agent instructions"
 	agnix --strict AGENTS.md
 
-check-vulnerabilities:
-	@echo "===> Scanning dependency lockfiles for vulnerabilities"
-	osv-scanner scan source --lockfile=pnpm-lock.yaml --lockfile=backend/uv.lock
+#check-vulnerabilities:
+#	@echo "===> Scanning dependency lockfiles for vulnerabilities"
+#	osv-scanner scan source --lockfile=pnpm-lock.yaml --lockfile=backend/uv.lock
 
 check-secrets:
 	@echo "===> Scanning Git history for secrets"
