@@ -62,7 +62,8 @@ build-backend-sdk:
   --input ../spec/openapi.yaml \
   --input-file-type openapi \
   --output app/generated/models.py \
-  --output-model-type pydantic_v2.BaseModel
+  --output-model-type pydantic_v2.BaseModel \
+  --disable-timestamp
 
 build: build-openapi build-frontend-sdk build-backend-sdk build-frontend 
 	@echo "===> Build complete"
