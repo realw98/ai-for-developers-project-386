@@ -5,6 +5,7 @@ import {
 } from "react-router";
 
 import { HomePage } from "@/pages/home-page";
+import { BookingPage } from "@/pages/booking-page";
 import { NotFoundPage } from "@/pages/not-found-page";
 
 export function AppRouter() {
@@ -12,6 +13,7 @@ export function AppRouter() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/booking" element={<BookingPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
