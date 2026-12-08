@@ -1,5 +1,3 @@
-export { client } from '../generated/client.gen';
+export { client } from "../generated/client.gen"
 
-export {
-    health
-} from '../generated/sdk.gen';
+export { health } from "../generated/sdk.gen"

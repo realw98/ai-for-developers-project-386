@@ -1,6 +1,6 @@
 .PHONY: install install-frontend install-backend install-hooks dev dev-frontend \
-	dev-backend lint lint-frontend check check-dockerfile check-agent-config \
-	check-vulnerabilities check-secrets
+	dev-backend lint lint-frontend format-frontend check-format-frontend check \
+	check-dockerfile check-agent-config check-vulnerabilities check-secrets
 
 FRONTEND_DIR := frontend
 BACKEND_DIR := backend
@@ -82,13 +82,21 @@ lint-frontend:
 	@echo "===> Running frontend linter"
 	cd $(FRONTEND_DIR) && pnpm lint
 
+format-frontend:
+	@echo "===> Formatting frontend"
+	cd $(FRONTEND_DIR) && pnpm format
+
+check-format-frontend:
+	@echo "===> Checking frontend formatting"
+	cd $(FRONTEND_DIR) && pnpm format:check
+
 lint-backend:
 	@echo "===> Running backend linter"
 	cd $(BACKEND_DIR) && uv run ruff check .
 
 lint: lint-frontend lint-backend
 
-check: check-spec check-dockerfile check-agent-config check-secrets lint build test 
+check: check-spec check-dockerfile check-agent-config check-secrets lint check-format-frontend build test
 	@echo "===> All checks passed"
 
 check-dockerfile:

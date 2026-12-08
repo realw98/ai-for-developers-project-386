@@ -17,7 +17,8 @@
 - В production режиме Flask проксирует собранный frontend. 
 - И в production и в development режиме у API и фронтенда одинаковый origin, поэтому заботиться о CORS не нужно.
 - После изменения TypeSpec-контракта пересобери OpenAPI и оба SDK по порядку: `make build-openapi`, затем `make build-frontend-sdk` и `make build-backend-sdk`. `make build` выполняет генерацию OpenAPI и обоих SDK, а затем сборку frontend.
-- Перед завершением запускай `make check`: он выполняет lint, тесты, frontend build и проверки Dockerfile, инструкций, зависимостей и секретов. Для отдельных проверок есть `make lint-frontend`, `make lint-backend`, `make test-frontend`, `make test-backend`.
+- Перед завершением запускай `make check`: он выполняет lint, проверку форматирования frontend, тесты, frontend build и проверки Dockerfile, инструкций, зависимостей и секретов. Для отдельных проверок есть `make lint-frontend`, `make check-format-frontend`, `make format-frontend`, `make lint-backend`, `make test-frontend`, `make test-backend`.
+- Для форматирования frontend используй Oxfmt: `make format-frontend` применяет форматирование, а `make check-format-frontend` проверяет его без изменения файлов. Каталоги `frontend/src/generated/` и `frontend/src/components/ui/` исключены.
 - Для одного теста: `cd frontend && pnpm test -- src/pages/home-page.test.tsx` или `cd backend && uv run pytest tests/test_health.py::test_health`.
 - `frontend/dist/` — генерируемая сборка: меняй исходники в `frontend/src/`, не сборочные файлы. Backend отдаёт эту сборку.
 - Файлы `frontend/src/generated/` — результат генерации SDK; обновляй их через `make build-frontend-sdk`, не редактируй вручную.

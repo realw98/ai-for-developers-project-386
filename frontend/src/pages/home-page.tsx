@@ -1,22 +1,16 @@
-import { Link } from "react-router";
+import { Link } from "react-router"
 
 export function HomePage() {
   return (
     <main className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#f7f6f2] text-left text-[#20251f]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -right-52 -top-56 size-[38rem] rounded-full border border-[#e7e5df] sm:-right-32" />
         <div className="absolute -right-24 top-28 size-72 rounded-full border border-[#ebe9e3] sm:right-20 sm:top-40" />
       </div>
 
       <header className="relative mx-auto flex w-full max-w-7xl items-center px-6 py-7 sm:px-10 lg:px-16">
         <p className="flex items-center gap-3 text-sm font-medium tracking-wide text-[#4c5149]">
-          <span
-            aria-hidden="true"
-            className="size-2 rounded-full bg-[#63705d]"
-          />
+          <span aria-hidden="true" className="size-2 rounded-full bg-[#63705d]" />
           Календарь встреч
         </p>
       </header>
@@ -30,8 +24,7 @@ export function HomePage() {
             Договориться о встрече — просто
           </h1>
           <p className="mt-7 max-w-xl text-lg leading-8 text-[#666a62] sm:text-xl">
-            Сервис помогает выбрать подходящий формат встречи и удобное время в
-            календаре.
+            Сервис помогает выбрать подходящий формат встречи и удобное время в календаре.
           </p>
           <Link
             className="mt-10 inline-flex min-h-12 items-center gap-4 rounded-full bg-[#252a23] px-7 py-3 text-base font-medium text-white transition-colors hover:bg-[#3a4137] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#252a23]"
@@ -45,5 +38,5 @@ export function HomePage() {
         </div>
       </section>
     </main>
-  );
+  )
 }
