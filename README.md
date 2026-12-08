@@ -22,7 +22,7 @@ Cервис-календарь, где владелец публикует ти�
 
 Правило занятости:
 
-- Интервалы двух записей не пересекаются, даже для разных типов событий и одновременных запросов. Например, после брони с 10:00 до 11:00 запись с 10:30 до 11:00 отклоняется. Запись с 11:00 допустима.
+- Интервалы двух записей не пересекаются, даже для разных типов событий и одновременных запросов. Например, после брони с 10:00 до 11:00 запись с 10:30 до 11:00 отклоняется, а запись с 11:00 допустима.
 - Если гость пытается занять уже занятое время, он видит понятное сообщение о конфликте.
 - Слоты формируются только в рабочее время владельца
 - Длина слота равна дительности типа встречи
@@ -33,6 +33,8 @@ Cервис-календарь, где владелец публикует ти�
 
 Frontend: Typescript, React, Vite, vitest, shadecn/ui.
 Backend: Python, flask, SQLAlchemy + Alembic, SQLite.
+
+Приложение делается в подходе Design First: сначала фиксируем поведение системы и API-контракт, потом реализуем фронтенд и бекенд по нему раздельно. Контракт задаёт границу между частями приложения и остаётся единым источником правды.
 
 ## Установка
 
@@ -46,26 +48,15 @@ make install
 
 This installs the pinned project tools, dependencies, and local Git hooks.
 
-## Quality checks
-
-Run the complete set of checks before finishing a change:
-
-```bash
-make check
-```
-
-The same command runs in the quality-gates GitHub Actions workflow. Security scans also run weekly.
-
 ## Использование
 
 ### Development
-This will start frontend and backed dev servers in parallel
+Эта команда запустит серверы для фронтенда и бэкенда параллельно
 ```bash
 make dev
 ```
-
-OR
-run servers separately in different terminals
+ИЛИ
+можно запустить серверы раздельно в разных терминалах
 ```bash
 make dev-backend
 
