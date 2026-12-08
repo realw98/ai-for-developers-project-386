@@ -31,6 +31,7 @@
 
 Формат — [Conventional Commits](https://www.conventionalcommits.org/ru/): `feat:`, `fix:`, `chore:`,
 `docs:`, `test:`, `refactor:`.
+Коммит реализации должен ссылаться на issue в скобках, например "feat: implement something (#10)"
 
 ## Agent skills
 
