@@ -1,82 +1,121 @@
-# Ignored vulnerabilities for osv-scanner.
-# Review this file periodically and remove entries when upstream fixes are adopted.
+# Temporary vulnerability exceptions. Reassess and remove/fix by 2026-12-29.
+
+[[IgnoredVulns]]
+id = "GHSA-hhx9-57xq-r5rw"
+effectiveUntil = 2026-12-29
+reason = "@hey-api/openapi-ts is pinned to the current @next because the recommended fixed stable version is not compatible with this project's TypeScript 7.0 setup. The @next tag has no newer release as of 2026-12-08."
+
+[[IgnoredVulns]]
+id = "GHSA-r3ph-w7gj-g6xm"
+effectiveUntil = 2026-12-29
+reason = "js-yaml is a transitive dependency of the pinned Hey API generator. Avoid changing its nested dependency independently without validating the generator with TypeScript 7.0; reassess with a compatible upstream release."
 
 [[IgnoredVulns]]
 id = "GHSA-25mm-r35j-6hgm"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
+
+[[IgnoredVulns]]
+id = "GHSA-343g-5v7x-x325"
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-3wwj-8j6r-q339"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-4pf9-5fpx-xmr6"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
+
+[[IgnoredVulns]]
+id = "GHSA-5qxq-cgm8-6j7r"
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-6wwr-g865-f46r"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-72fp-85cc-g945"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-7c32-79xj-j3jp"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-9239-v992-p74f"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-98v3-7xjr-fg83"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-9hmx-4f52-v64x"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-ffhw-4r4q-5cwv"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-gvrf-jx37-rjv5"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-hqgx-p3r3-2cfg"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-jmj2-9c5q-vw73"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-mhqm-9wj8-w7r4"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-mpg7-vg3p-wc3m"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-p96f-8xj2-g85p"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-qv2w-fc3h-pm27"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-rgjp-p5j7-w36x"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-wpwg-r92p-fjjh"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."
 
 [[IgnoredVulns]]
 id = "GHSA-xm6h-2993-3ch9"
-reason = "tar@7.5.24 is a transitive dev-only dependency of @typespec/compiler (spec/ toolchain). It is not shipped in production/runtime images and is only used during local/CI TypeSpec compilation. No direct upgrade path in this project; fix requires tar 8.x not yet adopted by @typespec/compiler."
+effectiveUntil = 2026-12-29
+reason = "tar is a transitive dev-only dependency of @typespec/compiler, used for TypeSpec checks/generation and not shipped with the application runtime. Updating the parent toolchain or overriding tar needs compatibility validation."

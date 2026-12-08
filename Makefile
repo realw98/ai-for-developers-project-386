@@ -107,9 +107,9 @@ check-agent-config:
 	@echo "===> Linting agent instructions"
 	agnix --strict AGENTS.md
 
-#check-vulnerabilities:
-#	@echo "===> Scanning dependency lockfiles for vulnerabilities"
-#	osv-scanner scan source --lockfile=pnpm-lock.yaml --lockfile=backend/uv.lock
+check-vulnerabilities:
+	@echo "===> Scanning dependency lockfiles for vulnerabilities"
+	osv-scanner scan source --lockfile=pnpm-lock.yaml --lockfile=backend/uv.lock
 
 check-secrets:
 	@echo "===> Scanning Git history for secrets"
