@@ -1,0 +1,5 @@
+[daemons.frontend]
+run = "mise run dev:frontend"
+
+[daemons.backend]
+run = "mise run dev:backend"

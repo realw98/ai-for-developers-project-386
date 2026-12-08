@@ -55,6 +55,12 @@ This installs the pinned project tools, dependencies, and local Git hooks.
 ```bash
 make dev
 ```
+
+Или через mise и Pitchfork:
+
+```bash
+mise run dev
+```
 ИЛИ
 можно запустить серверы раздельно в разных терминалах
 ```bash
@@ -77,4 +83,3 @@ TODO
 Тесты запускаются на каждый коммит. За запуск отвечает файл `.github/workflows/hexlet-check.yml` — не удаляйте и не переименовывайте ни его, ни репозиторий.
 
 </details>
-

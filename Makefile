@@ -31,10 +31,14 @@ install-hooks:
 	hk install --mise
 
 dev:
-	@trap 'kill 0' INT TERM EXIT; \
-	$(MAKE) dev-backend & \
-	$(MAKE) dev-frontend & \
-	wait
+	@echo "===> Starting development servers"
+	mise run dev
+
+# dev: # the old way
+# 	@trap 'kill 0' INT TERM EXIT; \
+# 	$(MAKE) dev-backend & \
+# 	$(MAKE) dev-frontend & \
+# 	wait	
 
 dev-frontend:
 	@echo "===> Starting frontend development server"

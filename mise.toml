@@ -8,7 +8,31 @@ uv = "0.13.12"
 "github:betterleaks/betterleaks" = "1.10.1"
 "github:hadolint/hadolint" = "2.15.1"
 "github:agent-sh/agnix" = "0.63.0"
+pitchfork = "2.37.0"
 
 [env]
 PYTHONUNBUFFERED = "1"
 PYTHONDONTWRITEBYTECODE = "1"
+
+[tasks."dev:frontend"]
+description = "Start the frontend development server"
+run = "pnpm dev"
+dir = "frontend"
+
+[tasks."dev:backend"]
+description = "Start the backend development server"
+run = "uv run flask --app app:create_app run --debug --host 0.0.0.0 --port 5000"
+dir = "backend"
+
+[tasks.dev]
+description = "Start frontend and backend development servers"
+run = """
+cleanup() {
+  trap - EXIT INT TERM
+  pitchfork stop frontend backend || true
+  pitchfork logs frontend backend --clear
+}
+trap cleanup EXIT INT TERM
+pitchfork start --all
+sleep infinity
+"""
