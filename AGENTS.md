@@ -26,12 +26,9 @@
 - Docker при старте применяет миграции через Alembic перед запуском Gunicorn.
 - Не отключай lint- и security-проверки ради прохождения CI; исключения должны быть узкими и согласованными с человеком.
 - `.github/workflows/hexlet-check.yml` автоматически используется проверками Хекслета — не удаляй и не редактируй его.
+- Правила оформления коммитов смотри в `docs/agents/git-workflow.md`
+- You are operating in an environment where `ast-grep` is installed. For any code search that requires understanding of syntax or code structure, prefer using `ast-grep --lang [language] -p '<pattern>'`. Adjust the `--lang` flag for the specific programming language. 
 
-## Коммиты
-
-Формат — [Conventional Commits](https://www.conventionalcommits.org/ru/): `feat:`, `fix:`, `chore:`,
-`docs:`, `test:`, `refactor:`.
-Коммит реализации должен ссылаться на issue в скобках, например "feat: implement something (#10)"
 
 ## Agent skills
 
