@@ -96,7 +96,7 @@ lint-backend:
 
 lint: lint-frontend lint-backend
 
-check: check-spec check-dockerfile check-agent-config check-secrets lint check-format-frontend build test
+check: check-spec check-dockerfile check-agent-config check-vulnerabilities check-secrets lint check-format-frontend build test
 	@echo "===> All checks passed"
 
 check-dockerfile:
