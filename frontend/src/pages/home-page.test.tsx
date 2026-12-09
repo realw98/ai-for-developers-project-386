@@ -1,11 +1,38 @@
-import { describe, it, expect } from "vitest"
+import { afterEach, beforeAll, describe, it, expect, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+
+import { client } from "@/generated/client.gen"
 import { AppRouter } from "@/app/router"
 
 describe("booking landing page", () => {
-  it("explains the service and navigates to the unavailable booking page", async () => {
+  beforeAll(() => {
+    client.setConfig({ baseUrl: "http://localhost/api" })
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it("explains the service and navigates to the booking page", async () => {
     const user = userEvent.setup()
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify([
+              {
+                id: 1,
+                name: "Знакомственный звонок",
+                description: "Первая встреча для знакомства",
+                durationMinutes: 30,
+              },
+            ]),
+            { status: 200, headers: { "content-type": "application/json" } },
+          ),
+      ),
+    )
     render(<AppRouter />)
 
     expect(
@@ -23,22 +50,13 @@ describe("booking landing page", () => {
     await user.click(screen.getByRole("link", { name: "Записаться" }))
 
     expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: "Запись пока недоступна",
-      }),
+      await screen.findByRole("heading", { level: 1, name: "Договориться о встрече" }),
     ).toBeInTheDocument()
     expect(
-      screen.getByText("Сейчас нельзя выбрать тип встречи или свободное время."),
+      screen.getByRole("heading", { level: 2, name: "Выберите тип встречи" }),
     ).toBeInTheDocument()
-
-    await user.click(screen.getByRole("link", { name: "Вернуться на главную" }))
-
     expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: "Договориться о встрече — просто",
-      }),
+      await screen.findByRole("heading", { level: 3, name: "Знакомственный звонок" }),
     ).toBeInTheDocument()
   })
 })

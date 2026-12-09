@@ -9,6 +9,7 @@ from app.generated.models import (
     FieldError,
     MeetingTypeValidationError,
     OwnerMeetingType,
+    PublicMeetingType,
 )
 from app.models import MeetingType
 
@@ -87,6 +88,30 @@ def _duplicate_response():
         message=DUPLICATE_NAME_MESSAGE,
     )
     return jsonify(body.model_dump(mode="json")), 409
+
+
+@meeting_types_bp.get("/meeting-types")
+def list_public_meeting_types():
+    """Active meeting types for the guest catalog, alphabetically."""
+    session_factory = current_app.extensions["db_session_factory"]
+    with session_factory() as session:
+        meeting_types = session.scalars(
+            select(MeetingType)
+            .where(MeetingType.status == "active")
+            .order_by(MeetingType.name_key)
+        ).all()
+
+    return jsonify(
+        [
+            PublicMeetingType(
+                id=meeting_type.id,
+                name=meeting_type.name,
+                description=meeting_type.description,
+                durationMinutes=meeting_type.duration_minutes,
+            ).model_dump(mode="json")
+            for meeting_type in meeting_types
+        ]
+    ), 200
 
 
 @meeting_types_bp.get("/owner/meeting-types")
