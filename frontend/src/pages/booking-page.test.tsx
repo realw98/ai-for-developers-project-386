@@ -594,11 +594,12 @@ describe("booking page", () => {
     expect(screen.getByLabelText("Email")).toHaveValue("не-email")
   })
 
-  it("returns to the slots with a notice on a conflict and keeps guest data", async () => {
+  it("returns to the same date with a toast on a conflict and keeps guest data", async () => {
     const user = userEvent.setup()
     let availabilityRequests = 0
+    const availabilityDates: (string | null)[] = []
     let bookingRequests = 0
-    stubFetch(({ url, method }) => {
+    stubFetch(({ url, method, query }) => {
       if (url === "/api/meeting-types") {
         return jsonResponse([publicType()])
       }
@@ -607,6 +608,16 @@ describe("booking page", () => {
       }
       if (url === "/api/meeting-types/1/availability") {
         availabilityRequests += 1
+        availabilityDates.push(query.get("date"))
+        if (availabilityRequests > 1) {
+          return jsonResponse(
+            availability({
+              slots: availability().slots.filter(
+                (slot) => slot.start !== "2026-06-11T09:30:00+07:00",
+              ),
+            }),
+          )
+        }
         return jsonResponse(availability())
       }
       if (url === "/api/bookings" && method === "POST") {
@@ -627,10 +638,16 @@ describe("booking page", () => {
     await user.click(screen.getByRole("button", { name: "Забронировать" }))
 
     expect(
-      await screen.findByText("Это время уже заняли. Выберите другое время."),
+      await screen.findByText("Это время уже заняли. Выберите другое время.", {
+        selector: '[data-slot="toast-title"]',
+      }),
     ).toBeInTheDocument()
+    await waitFor(() => expect(availabilityRequests).toBe(2))
     expect(screen.getByRole("button", { name: slotButtonName("09:00–09:30") })).toBeInTheDocument()
-    expect(availabilityRequests).toBe(2)
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: slotButtonName("09:30–10:00") })).toBeNull(),
+    )
+    expect(availabilityDates).toEqual(["2026-06-11", "2026-06-11"])
     expect(bookingRequests).toBe(1)
 
     await user.click(screen.getByRole("button", { name: slotButtonName("10:00–10:30") }))

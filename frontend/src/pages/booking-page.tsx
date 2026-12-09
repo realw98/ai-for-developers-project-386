@@ -83,7 +83,6 @@ export function BookingPage() {
   const [slotsState, setSlotsState] = useState<SlotsState>({ kind: "idle" })
   const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(null)
   const [staleWindowNotice, setStaleWindowNotice] = useState<string | null>(null)
-  const [slotTakenNotice, setSlotTakenNotice] = useState<string | null>(null)
   const [guestName, setGuestName] = useState("")
   const [guestEmail, setGuestEmail] = useState("")
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null)
@@ -150,7 +149,6 @@ export function BookingPage() {
     setSelectedSlot(null)
     setSlotsState({ kind: "idle" })
     setStaleWindowNotice(null)
-    setSlotTakenNotice(null)
   }, [])
 
   const returnToCatalogWithTypeRemoved = useCallback(() => {
@@ -273,14 +271,13 @@ export function BookingPage() {
     setSelectedDate(day)
     setSelectedSlot(null)
     setStaleWindowNotice(null)
-    setSlotTakenNotice(null)
     availabilityCacheRef.current = null
     processedRouteRef.current = null
     setSearchParams({ date: formatPlainDate(day) })
   }
 
   const handleSlotTaken = () => {
-    setSlotTakenNotice(SLOT_TAKEN_MESSAGE)
+    toast.add({ title: SLOT_TAKEN_MESSAGE, type: "warning" })
     setSelectedSlot(null)
     if (selectedType !== null && selectedDate !== null) {
       availabilityCacheRef.current = null
@@ -298,7 +295,6 @@ export function BookingPage() {
     if (selectedType === null) {
       return
     }
-    setSlotTakenNotice(null)
     setSelectedSlot(slot)
     navigate(`/booking/${selectedType.id}/form?start=${encodeURIComponent(slot.start)}`)
   }
@@ -563,14 +559,6 @@ export function BookingPage() {
                 </div>
 
                 <div>
-                  {slotTakenNotice !== null && selectedSlot === null && (
-                    <p
-                      role="status"
-                      className="mb-4 rounded-xl border border-[#e7e5df] bg-white px-4 py-3 text-sm text-[#4c5149]"
-                    >
-                      {slotTakenNotice}
-                    </p>
-                  )}
                   <SlotsPanel
                     state={slotsState}
                     windowTimeZone={bookingWindow?.timeZone ?? null}
