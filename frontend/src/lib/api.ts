@@ -1,3 +1,3 @@
 export { client } from "../generated/client.gen"
 
-export { health } from "../generated/sdk.gen"
+export { createMeetingType, listOwnerMeetingTypes } from "../generated/sdk.gen"

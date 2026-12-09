@@ -7,9 +7,17 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:5173",
     browserName: "chromium",
   },
-  webServer: {
-    command: "pnpm dev",
-    url: "http://127.0.0.1:5173",
-    reuseExistingServer: true,
-  },
+  webServer: [
+    {
+      command: "bash e2e/start-backend.sh",
+      url: "http://127.0.0.1:5000/api/health",
+      reuseExistingServer: true,
+      timeout: 120_000,
+    },
+    {
+      command: "pnpm dev",
+      url: "http://127.0.0.1:5173",
+      reuseExistingServer: true,
+    },
+  ],
 })
