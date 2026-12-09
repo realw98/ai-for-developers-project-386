@@ -272,4 +272,109 @@ describe("owner meeting types page", () => {
     ).toBeInTheDocument()
     expect(screen.getByLabelText("Название")).toHaveValue("Звонок")
   })
+
+  it("removes a meeting type after confirmation and moves it to removed", async () => {
+    const user = userEvent.setup()
+    let meetingTypes: OwnerMeetingType[] = [activeType()]
+    stubFetch(({ url, method }) => {
+      if (url.endsWith("/api/owner/meeting-types") && method === "GET") {
+        return jsonResponse(meetingTypes)
+      }
+      if (url.endsWith(`/api/owner/meeting-types/${meetingTypes[0].id}`) && method === "DELETE") {
+        meetingTypes = meetingTypes.map((meetingType) => ({
+          ...meetingType,
+          status: "removed" as const,
+        }))
+        return new Response(null, { status: 204 })
+      }
+      throw new Error(`Unexpected request: ${method} ${url}`)
+    })
+    renderPage()
+
+    await user.click(await screen.findByRole("button", { name: "Удалить" }))
+
+    expect(screen.getByText("Удалить тип встречи «Знакомственный звонок»?")).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "Тип исчезнет из каталога гостей, и восстановить его будет нельзя. Уже забронированные встречи останутся в расписании.",
+      ),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Удалить безвозвратно" }))
+
+    expect(await screen.findByText("Тип встречи удалён")).toBeInTheDocument()
+    expect(screen.getByText("Удалённые")).toBeInTheDocument()
+    expect(screen.getByText("Удалён")).toBeInTheDocument()
+  })
+
+  it("cancelling the confirmation keeps the type active", async () => {
+    const user = userEvent.setup()
+    const fetchMock = stubFetch(({ url }) => {
+      if (url.endsWith("/api/owner/meeting-types")) {
+        return jsonResponse([activeType()])
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    })
+    renderPage()
+
+    await user.click(await screen.findByRole("button", { name: "Удалить" }))
+    await user.click(screen.getByRole("button", { name: "Отмена" }))
+
+    expect(screen.queryByText("Тип встречи удалён")).not.toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("button", { name: "Удалить" })).toBeInTheDocument()
+  })
+
+  it("keeps the type active when removal fails and allows a retry", async () => {
+    const user = userEvent.setup()
+    let failures = 1
+    stubFetch(({ url, method }) => {
+      if (url.endsWith("/api/owner/meeting-types") && method === "GET") {
+        return jsonResponse([activeType()])
+      }
+      if (method === "DELETE") {
+        if (failures > 0) {
+          failures -= 1
+          return new Response("boom", { status: 500 })
+        }
+        return new Response(null, { status: 204 })
+      }
+      throw new Error(`Unexpected request: ${method} ${url}`)
+    })
+    renderPage()
+
+    await user.click(await screen.findByRole("button", { name: "Удалить" }))
+    await user.click(screen.getByRole("button", { name: "Удалить безвозвратно" }))
+
+    expect(await screen.findByText("Не удалось удалить тип встречи")).toBeInTheDocument()
+
+    // The confirmation stays open, so the owner can retry immediately.
+    await user.click(screen.getByRole("button", { name: "Удалить безвозвратно" }))
+
+    expect(await screen.findByText("Тип встречи удалён")).toBeInTheDocument()
+  })
+
+  it("reports a type that was already removed elsewhere", async () => {
+    const user = userEvent.setup()
+    let meetingTypes: OwnerMeetingType[] = [activeType()]
+    stubFetch(({ url, method }) => {
+      if (url.endsWith("/api/owner/meeting-types") && method === "GET") {
+        return jsonResponse(meetingTypes)
+      }
+      if (url.endsWith("/api/owner/meeting-types/1") && method === "DELETE") {
+        meetingTypes = []
+        return jsonResponse(
+          { code: "MEETING_TYPE_NOT_FOUND", message: "Тип встречи не найден или удалён." },
+          404,
+        )
+      }
+      throw new Error(`Unexpected request: ${method} ${url}`)
+    })
+    renderPage()
+
+    await user.click(await screen.findByRole("button", { name: "Удалить" }))
+    await user.click(screen.getByRole("button", { name: "Удалить безвозвратно" }))
+
+    expect(await screen.findByText("Тип встречи уже удалён")).toBeInTheDocument()
+  })
 })

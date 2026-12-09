@@ -6,6 +6,7 @@ import { BookingFlowLayout, BookingRouteFallback } from "@/pages/booking-flow-la
 import { BookingFormPage } from "@/pages/booking-form-page"
 import { HomePage } from "@/pages/home-page"
 import { BookingSchedulePage } from "@/pages/booking-schedule-page"
+import { OwnerBookingsPage } from "@/pages/owner-bookings-page"
 import { OwnerMeetingTypesPage } from "@/pages/owner-meeting-types-page"
 import { NotFoundPage } from "@/pages/not-found-page"
 
@@ -21,6 +22,7 @@ export function AppRoutes() {
         <Route path="*" element={<BookingRouteFallback />} />
       </Route>
       <Route path="/owner/meeting-types" element={<OwnerMeetingTypesPage />} />
+      <Route path="/owner/bookings" element={<OwnerBookingsPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
