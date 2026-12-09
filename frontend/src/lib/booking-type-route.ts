@@ -2,8 +2,8 @@ import { useCallback, useEffect } from "react"
 import { useNavigate } from "react-router"
 
 import { toast } from "@/components/ui/toast"
-import { usePublicMeetingTypes } from "@/pages/booking-route-data"
-import { TYPE_REMOVED_MESSAGE } from "@/pages/booking-route-utils"
+import { usePublicMeetingTypes } from "@/lib/booking-route-data"
+import { TYPE_REMOVED_MESSAGE } from "@/lib/booking-route-utils"
 
 export function useBookingTypeRoute(meetingTypeId: number | null) {
   const navigate = useNavigate()

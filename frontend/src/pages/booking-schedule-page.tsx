@@ -11,8 +11,8 @@ import {
   useBookingWindow,
   useMeetingTypeAvailability,
   type AvailabilityState,
-} from "@/pages/booking-route-data"
-import { useBookingTypeRoute } from "@/pages/booking-type-route"
+} from "@/lib/booking-route-data"
+import { useBookingTypeRoute } from "@/lib/booking-type-route"
 import {
   BookingNotice,
   BookingPageShell,
@@ -21,14 +21,14 @@ import {
   LoadErrorCard,
   PanelCard,
   ZoneNote,
-} from "@/pages/booking-page-shared"
+} from "@/components/booking-page-shared"
 import {
   formatDateLabel,
   formPath,
   isValidPlainDate,
   parseMeetingTypeId,
   STALE_WINDOW_MESSAGE,
-} from "@/pages/booking-route-utils"
+} from "@/lib/booking-route-utils"
 
 type RouteNotice = {
   bookingNotice?: string

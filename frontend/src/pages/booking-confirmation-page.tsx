@@ -4,10 +4,10 @@ import { useNavigate } from "react-router"
 
 import { Button } from "@/components/ui/button"
 import type { BookingConfirmation } from "@/generated/types.gen"
-import { BookingPageShell } from "@/pages/booking-page-shared"
-import { useBookingFlow } from "@/pages/booking-flow-context"
+import { BookingPageShell } from "@/components/booking-page-shared"
+import { useBookingFlow } from "@/lib/booking-flow-context"
 import { formatSlotTime } from "@/lib/plain-date"
-import { formatBookingDate } from "@/pages/booking-route-utils"
+import { formatBookingDate } from "@/lib/booking-route-utils"
 
 export function BookingConfirmationPage() {
   const navigate = useNavigate()

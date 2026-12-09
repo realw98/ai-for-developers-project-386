@@ -5,10 +5,14 @@ import { BookingForm } from "@/components/booking-form"
 import { Button } from "@/components/ui/button"
 import type { AvailableSlot, BookingConfirmation, PublicMeetingType } from "@/generated/types.gen"
 import { formatSlotTime } from "@/lib/plain-date"
-import { BookingPageShell, BookingFormSkeleton, LoadErrorCard } from "@/pages/booking-page-shared"
-import { useBookingFlow } from "@/pages/booking-flow-context"
-import { useBookingWindow, useMeetingTypeAvailability } from "@/pages/booking-route-data"
-import { useBookingTypeRoute } from "@/pages/booking-type-route"
+import {
+  BookingPageShell,
+  BookingFormSkeleton,
+  LoadErrorCard,
+} from "@/components/booking-page-shared"
+import { useBookingFlow } from "@/lib/booking-flow-context"
+import { useBookingWindow, useMeetingTypeAvailability } from "@/lib/booking-route-data"
+import { useBookingTypeRoute } from "@/lib/booking-type-route"
 import {
   formatBookingDate,
   INVALID_SLOT_MESSAGE,
@@ -18,7 +22,7 @@ import {
   schedulePath,
   SLOT_TAKEN_MESSAGE,
   STALE_WINDOW_MESSAGE,
-} from "@/pages/booking-route-utils"
+} from "@/lib/booking-route-utils"
 
 export function BookingFormPage() {
   const { meetingTypeId: routeMeetingTypeId } = useParams()

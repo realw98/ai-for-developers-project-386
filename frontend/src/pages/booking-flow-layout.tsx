@@ -3,7 +3,7 @@ import { useMemo, useState } from "react"
 import { Outlet, useNavigate } from "react-router"
 
 import type { BookingConfirmation } from "@/generated/types.gen"
-import { BookingFlowContext } from "@/pages/booking-flow-context"
+import { BookingFlowContext } from "@/lib/booking-flow-context"
 
 export function BookingFlowLayout() {
   const [guestName, setGuestName] = useState("")

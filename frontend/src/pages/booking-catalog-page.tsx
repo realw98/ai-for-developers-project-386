@@ -3,14 +3,14 @@ import { Link, useLocation, useNavigate } from "react-router"
 
 import { Button } from "@/components/ui/button"
 import type { PublicMeetingType } from "@/generated/types.gen"
-import { usePublicMeetingTypes } from "@/pages/booking-route-data"
+import { usePublicMeetingTypes } from "@/lib/booking-route-data"
 import {
   BookingNotice,
   BookingPageShell,
   CatalogSkeleton,
   LoadErrorCard,
-} from "@/pages/booking-page-shared"
-import { schedulePath } from "@/pages/booking-route-utils"
+} from "@/components/booking-page-shared"
+import { schedulePath } from "@/lib/booking-route-utils"
 
 export function BookingCatalogPage() {
   const navigate = useNavigate()
