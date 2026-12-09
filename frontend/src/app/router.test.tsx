@@ -175,7 +175,7 @@ describe("guest booking routes", () => {
     await user.click(await screen.findByRole("button", { name: "Выбрать" }))
     expect(currentUrl().pathname).toBe("/booking/1/schedule")
 
-    await user.click(screen.getByRole("button", { name: /11 июня 2026/ }))
+    await user.click(await screen.findByRole("button", { name: /11 июня 2026/ }))
     expect(currentUrl().searchParams.get("date")).toBe("2026-06-11")
 
     await user.click(await screen.findByRole("button", { name: /09:30–10:00/ }))
@@ -220,6 +220,23 @@ describe("guest booking routes", () => {
     await user.click(await screen.findByRole("button", { name: "Сменить тип" }))
 
     expect(currentUrl().pathname).toBe("/booking")
+    expect(await screen.findByRole("heading", { name: "Выберите тип встречи" })).toBeInTheDocument()
+  })
+
+  it.each([
+    "/booking/not-a-number/schedule",
+    "/booking/0/form?start=2026-06-11T09%3A30%3A00%2B07%3A00",
+    "/booking/01/schedule",
+    "/booking/1e0/schedule",
+    "/booking/0x1/form?start=2026-06-11T09%3A30%3A00%2B07%3A00",
+  ])("returns an invalid meeting type ID to the catalog with a notice: %s", async (entry) => {
+    stubBookingApi()
+    renderApp(entry)
+
+    expect(
+      await screen.findByText("Этот тип встречи больше не доступен. Выберите другой."),
+    ).toBeInTheDocument()
+    await waitFor(() => expect(currentUrl().pathname).toBe("/booking"))
     expect(await screen.findByRole("heading", { name: "Выберите тип встречи" })).toBeInTheDocument()
   })
 
