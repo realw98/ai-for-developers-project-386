@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.0](https://github.com/realw98/ai-for-developers-project-386/compare/v0.4.0...v0.5.0) (2026-12-09)
+
+
+### Features
+
+* let the owner remove meeting types irreversibly ([#38](https://github.com/realw98/ai-for-developers-project-386/issues/38)) ([09fb3fb](https://github.com/realw98/ai-for-developers-project-386/commit/09fb3fbf3ec5f6815d5a3c36e790e39131019e65))
+* list upcoming bookings for the owner ([#37](https://github.com/realw98/ai-for-developers-project-386/issues/37)) ([581e373](https://github.com/realw98/ai-for-developers-project-386/commit/581e3739ca186c8390e92e8d1b0b83ffd597dfd9))
+* owner upcoming bookings list and irreversible meeting type removal ([c073f4e](https://github.com/realw98/ai-for-developers-project-386/commit/c073f4eac8523835d04d2a1d32c41920f9a608c6))
+
 ## [0.4.0](https://github.com/realw98/ai-for-developers-project-386/compare/v0.3.0...v0.4.0) (2026-12-09)
 
 
