@@ -1,6 +1,32 @@
-import { Link } from "react-router"
+import { useEffect, useRef } from "react"
+import { Link, useLocation, useNavigate } from "react-router"
+
+import { toast } from "@/components/ui/toast"
+
+const BOOKING_SUCCESS_TITLE = "Встреча забронирована"
+const BOOKING_TOAST_TIMEOUT_MS = 5000
 
 export function HomePage() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const bookingToastShown = useRef(false)
+
+  useEffect(() => {
+    const state = location.state as { bookingSuccess?: boolean } | null
+    if (state?.bookingSuccess !== true || bookingToastShown.current) {
+      return
+    }
+
+    bookingToastShown.current = true
+    toast.add({
+      title: BOOKING_SUCCESS_TITLE,
+      type: "success",
+      timeout: BOOKING_TOAST_TIMEOUT_MS,
+    })
+    // Drop the one-shot navigation state so a refresh does not toast again.
+    navigate(location.pathname, { replace: true, state: null })
+  }, [location, navigate])
+
   return (
     <main className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#f7f6f2] text-left text-[#20251f]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">

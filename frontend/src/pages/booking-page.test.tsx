@@ -5,7 +5,9 @@ import { MemoryRouter } from "react-router"
 
 import { client } from "@/generated/client.gen"
 import type {
+  BookingConfirmation,
   BookingWindow,
+  CreateBookingRequest,
   MeetingTypeAvailability,
   PublicMeetingType,
 } from "@/generated/types.gen"
@@ -62,15 +64,24 @@ type RequestHandler = (options: {
   url: string
   method: string
   query: URLSearchParams
+  body?: unknown
 }) => Response | Promise<Response>
 
 function stubFetch(handler: RequestHandler) {
   const fetchMock = vi.fn(async (input: Request) => {
     const url = new URL(input.url)
+    const body =
+      input.method === "POST"
+        ? await input
+            .clone()
+            .json()
+            .catch(() => undefined)
+        : undefined
     return handler({
       url: url.pathname,
       method: input.method,
       query: url.searchParams,
+      body,
     })
   })
 
@@ -454,5 +465,266 @@ describe("booking page", () => {
       screen.getByText("Выберите дату в календаре, чтобы увидеть доступные слоты."),
     ).toBeInTheDocument()
     expect(windowRequests).toBe(2)
+  })
+
+  const confirmation: BookingConfirmation = {
+    id: 7,
+    meetingTypeName: "Знакомственный звонок",
+    start: "2026-06-11T09:30:00+07:00",
+    end: "2026-06-11T10:00:00+07:00",
+    timeZone: "Asia/Novosibirsk",
+  }
+
+  const fillGuestForm = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.type(screen.getByLabelText("Имя"), "Иван Петров")
+    await user.type(screen.getByLabelText("Email"), "ivan@example.com")
+  }
+
+  it("books the selected slot and shows the confirmation", async () => {
+    const user = userEvent.setup()
+    const fetchMock = stubFetch(({ url, method, body }) => {
+      if (url === "/api/meeting-types") {
+        return jsonResponse([publicType()])
+      }
+      if (url === "/api/booking-window") {
+        return jsonResponse(bookingWindow)
+      }
+      if (url === "/api/meeting-types/1/availability") {
+        return jsonResponse(availability())
+      }
+      if (url === "/api/bookings" && method === "POST") {
+        expect(body).toEqual({
+          meetingTypeId: 1,
+          start: "2026-06-11T09:30:00+07:00",
+          guestName: "Иван Петров",
+          guestEmail: "ivan@example.com",
+        } satisfies CreateBookingRequest)
+        return jsonResponse(confirmation, 201)
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    })
+    renderPage()
+
+    await selectFirstType(user)
+    await user.click(screen.getByRole("button", { name: dayButtonName(11) }))
+    await user.click(await screen.findByRole("button", { name: slotButtonName("09:30–10:00") }))
+    await fillGuestForm(user)
+    await user.click(screen.getByRole("button", { name: "Забронировать" }))
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Встреча забронирована" }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 2, name: "Детали встречи" })).toBeInTheDocument()
+    expect(screen.getByText("Знакомственный звонок")).toBeInTheDocument()
+    expect(screen.getByText("11 июня, четверг")).toBeInTheDocument()
+    expect(screen.getByText("09:30–10:00")).toBeInTheDocument()
+    expect(screen.getByText("Asia/Novosibirsk")).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(4)
+  })
+
+  it("shows required field errors without sending the request", async () => {
+    const user = userEvent.setup()
+    const fetchMock = stubFetch(({ url }) => {
+      if (url === "/api/meeting-types") {
+        return jsonResponse([publicType()])
+      }
+      if (url === "/api/booking-window") {
+        return jsonResponse(bookingWindow)
+      }
+      if (url === "/api/meeting-types/1/availability") {
+        return jsonResponse(availability())
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    })
+    renderPage()
+
+    await selectFirstType(user)
+    await user.click(screen.getByRole("button", { name: dayButtonName(11) }))
+    await user.click(await screen.findByRole("button", { name: slotButtonName("09:30–10:00") }))
+    await user.click(screen.getByRole("button", { name: "Забронировать" }))
+
+    expect(await screen.findByText("Введите имя (1–120 символов).")).toBeInTheDocument()
+    expect(screen.getByText("Введите email.")).toBeInTheDocument()
+
+    const requestedUrls = fetchMock.mock.calls.map((call) => new URL(call[0].url).pathname)
+    expect(requestedUrls).not.toContain("/api/bookings")
+  })
+
+  it("shows server field errors and keeps the entered values", async () => {
+    const user = userEvent.setup()
+    stubFetch(({ url, method }) => {
+      if (url === "/api/meeting-types") {
+        return jsonResponse([publicType()])
+      }
+      if (url === "/api/booking-window") {
+        return jsonResponse(bookingWindow)
+      }
+      if (url === "/api/meeting-types/1/availability") {
+        return jsonResponse(availability())
+      }
+      if (url === "/api/bookings" && method === "POST") {
+        return jsonResponse(
+          {
+            code: "VALIDATION_ERROR",
+            message: "Проверьте корректность заполнения полей.",
+            fieldErrors: [
+              { field: "guestName", message: "Имя должно быть строкой от 1 до 120 символов." },
+              { field: "guestEmail", message: "Укажите корректный email." },
+            ],
+          },
+          400,
+        )
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    })
+    renderPage()
+
+    await selectFirstType(user)
+    await user.click(screen.getByRole("button", { name: dayButtonName(11) }))
+    await user.click(await screen.findByRole("button", { name: slotButtonName("09:30–10:00") }))
+    await user.type(screen.getByLabelText("Имя"), "Иван Петров")
+    await user.type(screen.getByLabelText("Email"), "не-email")
+    await user.click(screen.getByRole("button", { name: "Забронировать" }))
+
+    expect(
+      await screen.findByText("Имя должно быть строкой от 1 до 120 символов."),
+    ).toBeInTheDocument()
+    expect(screen.getByText("Укажите корректный email.")).toBeInTheDocument()
+    expect(screen.getByLabelText("Имя")).toHaveValue("Иван Петров")
+    expect(screen.getByLabelText("Email")).toHaveValue("не-email")
+  })
+
+  it("returns to the slots with a notice on a conflict and keeps guest data", async () => {
+    const user = userEvent.setup()
+    let availabilityRequests = 0
+    let bookingRequests = 0
+    stubFetch(({ url, method }) => {
+      if (url === "/api/meeting-types") {
+        return jsonResponse([publicType()])
+      }
+      if (url === "/api/booking-window") {
+        return jsonResponse(bookingWindow)
+      }
+      if (url === "/api/meeting-types/1/availability") {
+        availabilityRequests += 1
+        return jsonResponse(availability())
+      }
+      if (url === "/api/bookings" && method === "POST") {
+        bookingRequests += 1
+        return jsonResponse(
+          { code: "SLOT_UNAVAILABLE", message: "Это время уже занято. Выберите другое." },
+          409,
+        )
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    })
+    renderPage()
+
+    await selectFirstType(user)
+    await user.click(screen.getByRole("button", { name: dayButtonName(11) }))
+    await user.click(await screen.findByRole("button", { name: slotButtonName("09:30–10:00") }))
+    await fillGuestForm(user)
+    await user.click(screen.getByRole("button", { name: "Забронировать" }))
+
+    expect(
+      await screen.findByText("Это время уже заняли. Выберите другое время."),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: slotButtonName("09:00–09:30") })).toBeInTheDocument()
+    expect(availabilityRequests).toBe(2)
+    expect(bookingRequests).toBe(1)
+
+    await user.click(screen.getByRole("button", { name: slotButtonName("10:00–10:30") }))
+
+    expect(await screen.findByLabelText("Имя")).toHaveValue("Иван Петров")
+    expect(screen.getByLabelText("Email")).toHaveValue("ivan@example.com")
+  })
+
+  it("offers a manual retry after a temporary failure", async () => {
+    const user = userEvent.setup()
+    let bookingRequests = 0
+    stubFetch(({ url, method }) => {
+      if (url === "/api/meeting-types") {
+        return jsonResponse([publicType()])
+      }
+      if (url === "/api/booking-window") {
+        return jsonResponse(bookingWindow)
+      }
+      if (url === "/api/meeting-types/1/availability") {
+        return jsonResponse(availability())
+      }
+      if (url === "/api/bookings" && method === "POST") {
+        bookingRequests += 1
+        if (bookingRequests === 1) {
+          return jsonResponse(
+            {
+              code: "BOOKING_TEMPORARILY_UNAVAILABLE",
+              message: "Сервер сейчас перегружен. Повторите бронирование через некоторое время.",
+            },
+            503,
+          )
+        }
+        return jsonResponse(confirmation, 201)
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    })
+    renderPage()
+
+    await selectFirstType(user)
+    await user.click(screen.getByRole("button", { name: dayButtonName(11) }))
+    await user.click(await screen.findByRole("button", { name: slotButtonName("09:30–10:00") }))
+    await fillGuestForm(user)
+    await user.click(screen.getByRole("button", { name: "Забронировать" }))
+
+    expect(
+      await screen.findByText(
+        "Сервер сейчас перегружен. Повторите бронирование через некоторое время.",
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Забронировать" })).toBeEnabled()
+
+    await user.click(screen.getByRole("button", { name: "Забронировать" }))
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Встреча забронирована" }),
+    ).toBeInTheDocument()
+  })
+
+  it("returns to the catalog with a notice when the type is removed during submit", async () => {
+    const user = userEvent.setup()
+    let catalogRequests = 0
+    stubFetch(({ url, method }) => {
+      if (url === "/api/meeting-types") {
+        catalogRequests += 1
+        return jsonResponse([publicType()])
+      }
+      if (url === "/api/booking-window") {
+        return jsonResponse(bookingWindow)
+      }
+      if (url === "/api/meeting-types/1/availability") {
+        return jsonResponse(availability())
+      }
+      if (url === "/api/bookings" && method === "POST") {
+        return jsonResponse(
+          { code: "MEETING_TYPE_NOT_FOUND", message: "Тип встречи не найден или удалён." },
+          404,
+        )
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    })
+    renderPage()
+
+    await selectFirstType(user)
+    await user.click(screen.getByRole("button", { name: dayButtonName(11) }))
+    await user.click(await screen.findByRole("button", { name: slotButtonName("09:30–10:00") }))
+    await fillGuestForm(user)
+    await user.click(screen.getByRole("button", { name: "Забронировать" }))
+
+    expect(
+      await screen.findByText("Этот тип встречи больше не доступен. Выберите другой."),
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Выберите тип встречи" }),
+    ).toBeInTheDocument()
+    expect(catalogRequests).toBe(2)
   })
 })
