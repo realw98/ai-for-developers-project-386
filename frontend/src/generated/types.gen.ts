@@ -4,8 +4,76 @@ export type ClientOptions = {
   baseUrl: `${string}://${string}/api` | (string & {});
 };
 
+export type CreateMeetingTypeRequest = {
+  /**
+   * Input is trimmed before validation.
+   * Active names are unique case-insensitively after trimming. Removed names may be reused.
+   */
+  name: string;
+  /**
+   * Input is trimmed before validation.
+   */
+  description: string;
+  durationMinutes: MeetingDurationMinutes;
+};
+
+export type DuplicateMeetingTypeNameError = {
+  code: 'DUPLICATE_MEETING_TYPE_NAME';
+  /**
+   * Human-readable Russian message.
+   */
+  message: string;
+};
+
+export type FieldError = {
+  field: string;
+  message: string;
+};
+
 export type HealthResponse = {
   status: 'ok';
+};
+
+export type MeetingDurationMinutes = 15 | 30 | 45 | 60 | 75 | 90 | 105 | 120 | 135 | 150 | 165 | 180 | 195 | 210 | 225 | 240;
+
+export type MeetingTypeNotFoundError = {
+  code: 'MEETING_TYPE_NOT_FOUND';
+  /**
+   * Human-readable Russian message.
+   */
+  message: string;
+};
+
+export type MeetingTypeStatus = 'active' | 'removed';
+
+export type MeetingTypeValidationError = {
+  code: 'VALIDATION_ERROR';
+  /**
+   * Human-readable Russian message.
+   */
+  message: string;
+  fieldErrors?: Array<FieldError>;
+};
+
+export type OwnerMeetingType = {
+  id: number;
+  /**
+   * Leading and trailing whitespace is trimmed before validation.
+   */
+  name: string;
+  description: string;
+  durationMinutes: MeetingDurationMinutes;
+  status: MeetingTypeStatus;
+};
+
+export type PublicMeetingType = {
+  id: number;
+  /**
+   * Leading and trailing whitespace is trimmed before validation.
+   */
+  name: string;
+  description: string;
+  durationMinutes: MeetingDurationMinutes;
 };
 
 export type HealthData = {
@@ -23,3 +91,91 @@ export type HealthResponses = {
 };
 
 export type HealthResponse2 = HealthResponses[keyof HealthResponses];
+
+export type ListPublicMeetingTypesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/meeting-types';
+};
+
+export type ListPublicMeetingTypesResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: Array<PublicMeetingType>;
+};
+
+export type ListPublicMeetingTypesResponse = ListPublicMeetingTypesResponses[keyof ListPublicMeetingTypesResponses];
+
+export type ListOwnerMeetingTypesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/owner/meeting-types';
+};
+
+export type ListOwnerMeetingTypesResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: Array<OwnerMeetingType>;
+};
+
+export type ListOwnerMeetingTypesResponse = ListOwnerMeetingTypesResponses[keyof ListOwnerMeetingTypesResponses];
+
+export type CreateMeetingTypeData = {
+  body: CreateMeetingTypeRequest;
+  path?: never;
+  query?: never;
+  url: '/owner/meeting-types';
+};
+
+export type CreateMeetingTypeErrors = {
+  /**
+   * The server could not understand the request due to invalid syntax.
+   */
+  400: MeetingTypeValidationError;
+  /**
+   * The request conflicts with the current state of the server.
+   */
+  409: DuplicateMeetingTypeNameError;
+};
+
+export type CreateMeetingTypeError = CreateMeetingTypeErrors[keyof CreateMeetingTypeErrors];
+
+export type CreateMeetingTypeResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: OwnerMeetingType;
+};
+
+export type CreateMeetingTypeResponse = CreateMeetingTypeResponses[keyof CreateMeetingTypeResponses];
+
+export type RemoveMeetingTypeData = {
+  body?: never;
+  path: {
+    id: number;
+  };
+  query?: never;
+  url: '/owner/meeting-types/{id}';
+};
+
+export type RemoveMeetingTypeErrors = {
+  /**
+   * The server cannot find the requested resource.
+   */
+  404: MeetingTypeNotFoundError;
+};
+
+export type RemoveMeetingTypeError = RemoveMeetingTypeErrors[keyof RemoveMeetingTypeErrors];
+
+export type RemoveMeetingTypeResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type RemoveMeetingTypeResponse = RemoveMeetingTypeResponses[keyof RemoveMeetingTypeResponses];

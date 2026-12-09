@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { HealthData, HealthResponses } from './types.gen';
+import type { CreateMeetingTypeData, CreateMeetingTypeErrors, CreateMeetingTypeResponses, HealthData, HealthResponses, ListOwnerMeetingTypesData, ListOwnerMeetingTypesResponses, ListPublicMeetingTypesData, ListPublicMeetingTypesResponses, RemoveMeetingTypeData, RemoveMeetingTypeErrors, RemoveMeetingTypeResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
   /**
@@ -22,3 +22,32 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
  * Health check
  */
 export const health = <ThrowOnError extends boolean = false>(options?: Options<HealthData, ThrowOnError>): RequestResult<HealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HealthResponses, unknown, ThrowOnError>({ url: '/health', ...options });
+
+/**
+ * List active meeting types alphabetically for guests
+ */
+export const listPublicMeetingTypes = <ThrowOnError extends boolean = false>(options?: Options<ListPublicMeetingTypesData, ThrowOnError>): RequestResult<ListPublicMeetingTypesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListPublicMeetingTypesResponses, unknown, ThrowOnError>({ url: '/meeting-types', ...options });
+
+/**
+ * List all active and removed meeting types for the owner, newest first
+ */
+export const listOwnerMeetingTypes = <ThrowOnError extends boolean = false>(options?: Options<ListOwnerMeetingTypesData, ThrowOnError>): RequestResult<ListOwnerMeetingTypesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListOwnerMeetingTypesResponses, unknown, ThrowOnError>({ url: '/owner/meeting-types', ...options });
+
+/**
+ * Create a meeting type
+ */
+export const createMeetingType = <ThrowOnError extends boolean = false>(options: Options<CreateMeetingTypeData, ThrowOnError>): RequestResult<CreateMeetingTypeResponses, CreateMeetingTypeErrors, ThrowOnError> => (options.client ?? client).post<CreateMeetingTypeResponses, CreateMeetingTypeErrors, ThrowOnError>({
+  url: '/owner/meeting-types',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
+
+/**
+ * Irreversibly remove a meeting type from the public catalog
+ *
+ * Existing meetings remain valid, and repeating this request succeeds.
+ */
+export const removeMeetingType = <ThrowOnError extends boolean = false>(options: Options<RemoveMeetingTypeData, ThrowOnError>): RequestResult<RemoveMeetingTypeResponses, RemoveMeetingTypeErrors, ThrowOnError> => (options.client ?? client).delete<RemoveMeetingTypeResponses, RemoveMeetingTypeErrors, ThrowOnError>({ url: '/owner/meeting-types/{id}', ...options });

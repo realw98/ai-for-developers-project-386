@@ -5,7 +5,21 @@ from __future__ import annotations
 
 from enum import Enum
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, conint, constr
+
+
+class Code(Enum):
+    DUPLICATE_MEETING_TYPE_NAME = 'DUPLICATE_MEETING_TYPE_NAME'
+
+
+class DuplicateMeetingTypeNameError(BaseModel):
+    code: Code
+    message: str = Field(..., description='Human-readable Russian message.')
+
+
+class FieldError(BaseModel):
+    field: str
+    message: str
 
 
 class Status(Enum):
@@ -14,3 +28,76 @@ class Status(Enum):
 
 class HealthResponse(BaseModel):
     status: Status
+
+
+class MeetingDurationMinutes(Enum):
+    number_15 = 15
+    number_30 = 30
+    number_45 = 45
+    number_60 = 60
+    number_75 = 75
+    number_90 = 90
+    number_105 = 105
+    number_120 = 120
+    number_135 = 135
+    number_150 = 150
+    number_165 = 165
+    number_180 = 180
+    number_195 = 195
+    number_210 = 210
+    number_225 = 225
+    number_240 = 240
+
+
+class Code1(Enum):
+    MEETING_TYPE_NOT_FOUND = 'MEETING_TYPE_NOT_FOUND'
+
+
+class MeetingTypeNotFoundError(BaseModel):
+    code: Code1
+    message: str = Field(..., description='Human-readable Russian message.')
+
+
+class MeetingTypeStatus(Enum):
+    active = 'active'
+    removed = 'removed'
+
+
+class Code2(Enum):
+    VALIDATION_ERROR = 'VALIDATION_ERROR'
+
+
+class MeetingTypeValidationError(BaseModel):
+    code: Code2
+    message: str = Field(..., description='Human-readable Russian message.')
+    fieldErrors: list[FieldError] | None = None
+
+
+class OwnerMeetingType(BaseModel):
+    id: conint(ge=1)
+    name: constr(min_length=1, max_length=120) = Field(
+        ..., description='Leading and trailing whitespace is trimmed before validation.'
+    )
+    description: constr(min_length=1, max_length=2000)
+    durationMinutes: MeetingDurationMinutes
+    status: MeetingTypeStatus
+
+
+class PublicMeetingType(BaseModel):
+    id: conint(ge=1)
+    name: constr(min_length=1, max_length=120) = Field(
+        ..., description='Leading and trailing whitespace is trimmed before validation.'
+    )
+    description: constr(min_length=1, max_length=2000)
+    durationMinutes: MeetingDurationMinutes
+
+
+class CreateMeetingTypeRequest(BaseModel):
+    name: constr(min_length=1, max_length=120) = Field(
+        ...,
+        description='Input is trimmed before validation.\nActive names are unique case-insensitively after trimming. Removed names may be reused.',
+    )
+    description: constr(min_length=1, max_length=2000) = Field(
+        ..., description='Input is trimmed before validation.'
+    )
+    durationMinutes: MeetingDurationMinutes

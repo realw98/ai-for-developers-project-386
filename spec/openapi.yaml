@@ -16,8 +16,131 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthResponse'
+  /meeting-types:
+    get:
+      operationId: listPublicMeetingTypes
+      summary: List active meeting types alphabetically for guests
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicMeetingType'
+  /owner/meeting-types:
+    get:
+      operationId: listOwnerMeetingTypes
+      summary: List all active and removed meeting types for the owner, newest first
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OwnerMeetingType'
+    post:
+      operationId: createMeetingType
+      summary: Create a meeting type
+      parameters: []
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerMeetingType'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingTypeValidationError'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DuplicateMeetingTypeNameError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMeetingTypeRequest'
+  /owner/meeting-types/{id}:
+    delete:
+      operationId: removeMeetingType
+      summary: Irreversibly remove a meeting type from the public catalog
+      description: Existing meetings remain valid, and repeating this request succeeds.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+      responses:
+        '204':
+          description: 'There is no content to send for this request, but the headers may be useful. '
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingTypeNotFoundError'
 components:
   schemas:
+    CreateMeetingTypeRequest:
+      type: object
+      required:
+        - name
+        - description
+        - durationMinutes
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: |-
+            Input is trimmed before validation.
+            Active names are unique case-insensitively after trimming. Removed names may be reused.
+        description:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: Input is trimmed before validation.
+        durationMinutes:
+          $ref: '#/components/schemas/MeetingDurationMinutes'
+    DuplicateMeetingTypeNameError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          enum:
+            - DUPLICATE_MEETING_TYPE_NAME
+        message:
+          type: string
+          description: Human-readable Russian message.
+    FieldError:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+        message:
+          type: string
     HealthResponse:
       type: object
       required:
@@ -27,6 +150,109 @@ components:
           type: string
           enum:
             - ok
+    MeetingDurationMinutes:
+      type: number
+      enum:
+        - 15
+        - 30
+        - 45
+        - 60
+        - 75
+        - 90
+        - 105
+        - 120
+        - 135
+        - 150
+        - 165
+        - 180
+        - 195
+        - 210
+        - 225
+        - 240
+    MeetingTypeNotFoundError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          enum:
+            - MEETING_TYPE_NOT_FOUND
+        message:
+          type: string
+          description: Human-readable Russian message.
+    MeetingTypeStatus:
+      type: string
+      enum:
+        - active
+        - removed
+    MeetingTypeValidationError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          enum:
+            - VALIDATION_ERROR
+        message:
+          type: string
+          description: Human-readable Russian message.
+        fieldErrors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+    OwnerMeetingType:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - durationMinutes
+        - status
+      properties:
+        id:
+          type: integer
+          format: int32
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Leading and trailing whitespace is trimmed before validation.
+        description:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        durationMinutes:
+          $ref: '#/components/schemas/MeetingDurationMinutes'
+        status:
+          $ref: '#/components/schemas/MeetingTypeStatus'
+    PublicMeetingType:
+      type: object
+      required:
+        - id
+        - name
+        - description
+        - durationMinutes
+      properties:
+        id:
+          type: integer
+          format: int32
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Leading and trailing whitespace is trimmed before validation.
+        description:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        durationMinutes:
+          $ref: '#/components/schemas/MeetingDurationMinutes'
 servers:
   - url: /api
     description: Calendar API
