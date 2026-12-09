@@ -125,6 +125,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MeetingTypeNotFoundError'
+  /owner/bookings:
+    get:
+      operationId: listOwnerBookings
+      summary: List upcoming bookings across all meeting types
+      description: Excludes meetings whose start time is before now; sorted by start time.
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OwnerBooking'
   /owner/meeting-types:
     get:
       operationId: listOwnerMeetingTypes
@@ -438,6 +453,51 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/FieldError'
+    OwnerBooking:
+      type: object
+      required:
+        - id
+        - guestName
+        - guestEmail
+        - meetingTypeId
+        - meetingTypeName
+        - meetingTypeStatus
+        - start
+        - end
+        - timeZone
+      properties:
+        id:
+          type: integer
+          format: int32
+          minimum: 1
+        guestName:
+          type: string
+          minLength: 1
+          maxLength: 120
+        guestEmail:
+          type: string
+          minLength: 1
+          maxLength: 254
+          format: email
+        meetingTypeId:
+          type: integer
+          format: int32
+          minimum: 1
+        meetingTypeName:
+          type: string
+          minLength: 1
+          maxLength: 120
+        meetingTypeStatus:
+          $ref: '#/components/schemas/MeetingTypeStatus'
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        timeZone:
+          type: string
+          description: IANA timezone identifier used by the owner's calendar.
     OwnerMeetingType:
       type: object
       required:

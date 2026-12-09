@@ -155,6 +155,20 @@ class MeetingTypeValidationError(BaseModel):
     fieldErrors: list[FieldError] | None = None
 
 
+class OwnerBooking(BaseModel):
+    id: conint(ge=1)
+    guestName: constr(min_length=1, max_length=120)
+    guestEmail: EmailStr
+    meetingTypeId: conint(ge=1)
+    meetingTypeName: constr(min_length=1, max_length=120)
+    meetingTypeStatus: MeetingTypeStatus
+    start: AwareDatetime
+    end: AwareDatetime
+    timeZone: str = Field(
+        ..., description="IANA timezone identifier used by the owner's calendar."
+    )
+
+
 class OwnerMeetingType(BaseModel):
     id: conint(ge=1)
     name: constr(min_length=1, max_length=120) = Field(

@@ -185,6 +185,34 @@ model BookingConfirmation {
   timeZone: string;
 }
 
+model OwnerBooking {
+  @minValue(1)
+  id: int32;
+
+  @minLength(1)
+  @maxLength(120)
+  guestName: string;
+
+  @minLength(1)
+  @maxLength(254)
+  @format("email")
+  guestEmail: string;
+
+  @minValue(1)
+  meetingTypeId: int32;
+
+  @minLength(1)
+  @maxLength(120)
+  meetingTypeName: string;
+
+  meetingTypeStatus: MeetingTypeStatus;
+  start: offsetDateTime;
+  end: offsetDateTime;
+
+  /** IANA timezone identifier used by the owner's calendar. */
+  timeZone: string;
+}
+
 @error
 model BookingConflictError {
   code: "SLOT_UNAVAILABLE";
@@ -280,6 +308,15 @@ op createBooking(@body request: CreateBookingRequest):
       @statusCode statusCode: 503;
       @body error: BookingTemporarilyUnavailableError;
     };
+
+/** Excludes meetings whose start time is before now; sorted by start time. */
+@route("/owner/bookings")
+@summary("List upcoming bookings across all meeting types")
+@get
+op listOwnerBookings(): {
+  @statusCode statusCode: 200;
+  @body bookings: OwnerBooking[];
+};
 
 /** Slots exclude overlaps with existing meetings of any type. */
 @route("/meeting-types/{id}/availability")

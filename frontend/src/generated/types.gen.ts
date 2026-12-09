@@ -144,6 +144,21 @@ export type MeetingTypeValidationError = {
   fieldErrors?: Array<FieldError>;
 };
 
+export type OwnerBooking = {
+  id: number;
+  guestName: string;
+  guestEmail: string;
+  meetingTypeId: number;
+  meetingTypeName: string;
+  meetingTypeStatus: MeetingTypeStatus;
+  start: string;
+  end: string;
+  /**
+   * IANA timezone identifier used by the owner's calendar.
+   */
+  timeZone: string;
+};
+
 export type OwnerMeetingType = {
   id: number;
   /**
@@ -285,6 +300,22 @@ export type GetMeetingTypeAvailabilityResponses = {
 };
 
 export type GetMeetingTypeAvailabilityResponse = GetMeetingTypeAvailabilityResponses[keyof GetMeetingTypeAvailabilityResponses];
+
+export type ListOwnerBookingsData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/owner/bookings';
+};
+
+export type ListOwnerBookingsResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: Array<OwnerBooking>;
+};
+
+export type ListOwnerBookingsResponse = ListOwnerBookingsResponses[keyof ListOwnerBookingsResponses];
 
 export type ListOwnerMeetingTypesData = {
   body?: never;

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateBookingData, CreateBookingErrors, CreateBookingResponses, CreateMeetingTypeData, CreateMeetingTypeErrors, CreateMeetingTypeResponses, GetBookingWindowData, GetBookingWindowResponses, GetMeetingTypeAvailabilityData, GetMeetingTypeAvailabilityErrors, GetMeetingTypeAvailabilityResponses, HealthData, HealthResponses, ListOwnerMeetingTypesData, ListOwnerMeetingTypesResponses, ListPublicMeetingTypesData, ListPublicMeetingTypesResponses, RemoveMeetingTypeData, RemoveMeetingTypeErrors, RemoveMeetingTypeResponses } from './types.gen';
+import type { CreateBookingData, CreateBookingErrors, CreateBookingResponses, CreateMeetingTypeData, CreateMeetingTypeErrors, CreateMeetingTypeResponses, GetBookingWindowData, GetBookingWindowResponses, GetMeetingTypeAvailabilityData, GetMeetingTypeAvailabilityErrors, GetMeetingTypeAvailabilityResponses, HealthData, HealthResponses, ListOwnerBookingsData, ListOwnerBookingsResponses, ListOwnerMeetingTypesData, ListOwnerMeetingTypesResponses, ListPublicMeetingTypesData, ListPublicMeetingTypesResponses, RemoveMeetingTypeData, RemoveMeetingTypeErrors, RemoveMeetingTypeResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
   /**
@@ -53,6 +53,13 @@ export const listPublicMeetingTypes = <ThrowOnError extends boolean = false>(opt
  * Slots exclude overlaps with existing meetings of any type.
  */
 export const getMeetingTypeAvailability = <ThrowOnError extends boolean = false>(options: Options<GetMeetingTypeAvailabilityData, ThrowOnError>): RequestResult<GetMeetingTypeAvailabilityResponses, GetMeetingTypeAvailabilityErrors, ThrowOnError> => (options.client ?? client).get<GetMeetingTypeAvailabilityResponses, GetMeetingTypeAvailabilityErrors, ThrowOnError>({ url: '/meeting-types/{id}/availability', ...options });
+
+/**
+ * List upcoming bookings across all meeting types
+ *
+ * Excludes meetings whose start time is before now; sorted by start time.
+ */
+export const listOwnerBookings = <ThrowOnError extends boolean = false>(options?: Options<ListOwnerBookingsData, ThrowOnError>): RequestResult<ListOwnerBookingsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListOwnerBookingsResponses, unknown, ThrowOnError>({ url: '/owner/bookings', ...options });
 
 /**
  * List all active and removed meeting types for the owner, newest first
