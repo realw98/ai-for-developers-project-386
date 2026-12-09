@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useRef } from "react"
+import { useCallback, useEffect, useMemo, useRef } from "react"
 import { Loader2Icon } from "lucide-react"
 import { ru as ruCalendarLocale } from "react-day-picker/locale"
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router"
 
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
-import { toast } from "@/components/ui/toast"
 import type { AvailableSlot } from "@/generated/types.gen"
 import { formatPlainDate, parsePlainDate, formatSlotTime } from "@/lib/plain-date"
 import {
@@ -15,6 +14,7 @@ import {
 } from "@/pages/booking-route-data"
 import { useBookingTypeRoute } from "@/pages/booking-type-route"
 import {
+  BookingNotice,
   BookingPageShell,
   CalendarSkeleton,
   CatalogSkeleton,
@@ -28,7 +28,6 @@ import {
   isValidPlainDate,
   parseMeetingTypeId,
   STALE_WINDOW_MESSAGE,
-  TYPE_REMOVED_MESSAGE,
 } from "@/pages/booking-route-utils"
 
 type RouteNotice = {
@@ -47,7 +46,12 @@ export function BookingSchedulePage() {
   const unavailableDate = routeNotice?.unavailableDate ?? null
   const handledAvailabilityError = useRef<string | null>(null)
 
-  const { state: typesState, retry: retryTypes, meetingType } = useBookingTypeRoute(meetingTypeId)
+  const {
+    state: typesState,
+    retry: retryTypes,
+    meetingType,
+    returnToCatalogWithRemovedType,
+  } = useBookingTypeRoute(meetingTypeId)
   const { state: windowState, retry: retryWindow } = useBookingWindow(meetingType !== undefined)
   const dateValue = searchParams.get("date")
   const validDate =
@@ -62,6 +66,22 @@ export function BookingSchedulePage() {
     meetingType?.id ?? null,
     validDate,
   )
+  const navigateWithNotice = useCallback(
+    (message: string, unavailableDate?: string) => {
+      navigate(
+        { pathname: location.pathname, search: location.search },
+        {
+          replace: true,
+          state:
+            unavailableDate === undefined
+              ? { bookingNotice: message }
+              : { bookingNotice: message, unavailableDate },
+        },
+      )
+    },
+    [location.pathname, location.search, navigate],
+  )
+
   useEffect(() => {
     if (windowState.kind !== "ready" || dateValue === null || dateValue === unavailableDate) {
       return
@@ -71,15 +91,9 @@ export function BookingSchedulePage() {
       !isValidPlainDate(dateValue) ||
       !windowState.bookingWindow.selectableDates.includes(dateValue)
     ) {
-      navigate(
-        { pathname: location.pathname, search: location.search },
-        {
-          replace: true,
-          state: { bookingNotice: STALE_WINDOW_MESSAGE, unavailableDate: dateValue },
-        },
-      )
+      navigateWithNotice(STALE_WINDOW_MESSAGE, dateValue)
     }
-  }, [dateValue, location.pathname, location.search, navigate, unavailableDate, windowState])
+  }, [dateValue, navigateWithNotice, unavailableDate, windowState])
 
   useEffect(() => {
     if (availabilityState.kind !== "error") {
@@ -94,30 +108,22 @@ export function BookingSchedulePage() {
     handledAvailabilityError.current = errorToken
 
     if (availabilityState.code === "MEETING_TYPE_NOT_FOUND") {
-      toast.add({ title: TYPE_REMOVED_MESSAGE, type: "info" })
-      navigate("/booking", { replace: true })
+      returnToCatalogWithRemovedType()
       return
     }
 
     if (availabilityState.code === "VALIDATION_ERROR") {
       if (dateValue !== null) {
-        navigate(
-          { pathname: location.pathname, search: location.search },
-          {
-            replace: true,
-            state: { bookingNotice: STALE_WINDOW_MESSAGE, unavailableDate: dateValue },
-          },
-        )
+        navigateWithNotice(STALE_WINDOW_MESSAGE, dateValue)
       }
       retryWindow()
     }
   }, [
     availabilityState,
     dateValue,
-    location.pathname,
-    location.search,
-    navigate,
+    navigateWithNotice,
     retryWindow,
+    returnToCatalogWithRemovedType,
     validDate,
   ])
 
@@ -185,14 +191,7 @@ export function BookingSchedulePage() {
           </p>
         )}
 
-        {notice !== null && (
-          <p
-            role="status"
-            className="mt-4 rounded-xl border border-[#e7e5df] bg-white px-4 py-3 text-sm text-[#4c5149]"
-          >
-            {notice}
-          </p>
-        )}
+        {notice !== null && <BookingNotice message={notice} />}
 
         {meetingType !== undefined && (
           <div className="mt-6 grid gap-8 lg:grid-cols-2">

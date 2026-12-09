@@ -9,7 +9,7 @@ export const SLOT_TAKEN_MESSAGE = "Это время уже заняли. Выб
 export const INVALID_SLOT_MESSAGE = "Выбранное время больше недоступно. Выберите другой слот."
 
 export function parseMeetingTypeId(value: string | undefined): number | null {
-  if (value === undefined) {
+  if (value === undefined || !/^[1-9]\d*$/.test(value)) {
     return null
   }
 

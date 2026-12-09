@@ -18,7 +18,6 @@ import {
   schedulePath,
   SLOT_TAKEN_MESSAGE,
   STALE_WINDOW_MESSAGE,
-  TYPE_REMOVED_MESSAGE,
 } from "@/pages/booking-route-utils"
 
 export function BookingFormPage() {
@@ -30,7 +29,12 @@ export function BookingFormPage() {
   const dateValue = validStart?.slice(0, 10) ?? null
   const navigate = useNavigate()
   const { guestName, guestEmail, setGuestName, setGuestEmail, setConfirmation } = useBookingFlow()
-  const { state: typesState, retry: retryTypes, meetingType } = useBookingTypeRoute(meetingTypeId)
+  const {
+    state: typesState,
+    retry: retryTypes,
+    meetingType,
+    returnToCatalogWithRemovedType,
+  } = useBookingTypeRoute(meetingTypeId)
   const { state: windowState, retry: retryWindow } = useBookingWindow(
     meetingType !== undefined && validStart !== null,
   )
@@ -105,15 +109,14 @@ export function BookingFormPage() {
     }
 
     if (availabilityState.code === "MEETING_TYPE_NOT_FOUND") {
-      toast.add({ title: TYPE_REMOVED_MESSAGE, type: "info" })
-      navigate("/booking", { replace: true })
+      returnToCatalogWithRemovedType()
       return
     }
 
     if (availabilityState.code === "VALIDATION_ERROR") {
       returnToSchedule(null, STALE_WINDOW_MESSAGE)
     }
-  }, [availabilityState, navigate, returnToSchedule])
+  }, [availabilityState, returnToCatalogWithRemovedType, returnToSchedule])
 
   const handleBooked = (confirmation: BookingConfirmation) => {
     setConfirmation(confirmation)
@@ -128,8 +131,7 @@ export function BookingFormPage() {
   }
 
   const handleTypeRemoved = () => {
-    toast.add({ title: TYPE_REMOVED_MESSAGE, type: "info" })
-    navigate("/booking", { replace: true })
+    returnToCatalogWithRemovedType()
   }
 
   if (meetingTypeId === null) {
@@ -140,11 +142,7 @@ export function BookingFormPage() {
   }
 
   if (typesState.kind === "loading" || typesState.kind === "idle") {
-    return (
-      <BookingPageShell title="Договориться о встрече">
-        <BookingFormSkeleton />
-      </BookingPageShell>
-    )
+    return <BookingFormLoadingPage />
   }
 
   if (typesState.kind === "error") {
@@ -160,19 +158,11 @@ export function BookingFormPage() {
   }
 
   if (!validStart) {
-    return (
-      <BookingPageShell title="Договориться о встрече">
-        <BookingFormSkeleton />
-      </BookingPageShell>
-    )
+    return <BookingFormLoadingPage />
   }
 
   if (windowState.kind === "loading" || windowState.kind === "idle") {
-    return (
-      <BookingPageShell title="Договориться о встрече">
-        <BookingFormSkeleton />
-      </BookingPageShell>
-    )
+    return <BookingFormLoadingPage />
   }
 
   if (windowState.kind === "error") {
@@ -184,19 +174,11 @@ export function BookingFormPage() {
   }
 
   if (validDate === null) {
-    return (
-      <BookingPageShell title="Договориться о встрече">
-        <BookingFormSkeleton />
-      </BookingPageShell>
-    )
+    return <BookingFormLoadingPage />
   }
 
   if (availabilityState.kind === "loading" || availabilityState.kind === "idle") {
-    return (
-      <BookingPageShell title="Договориться о встрече">
-        <BookingFormSkeleton />
-      </BookingPageShell>
-    )
+    return <BookingFormLoadingPage />
   }
 
   if (availabilityState.kind === "error") {
@@ -208,11 +190,7 @@ export function BookingFormPage() {
   }
 
   if (slot === undefined) {
-    return (
-      <BookingPageShell title="Договориться о встрече">
-        <BookingFormSkeleton />
-      </BookingPageShell>
-    )
+    return <BookingFormLoadingPage />
   }
 
   return (
@@ -313,5 +291,13 @@ function BookingSummary({
         ← Выбрать другое время
       </Button>
     </section>
+  )
+}
+
+function BookingFormLoadingPage() {
+  return (
+    <BookingPageShell title="Договориться о встрече">
+      <BookingFormSkeleton />
+    </BookingPageShell>
   )
 }

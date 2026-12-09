@@ -226,6 +226,9 @@ describe("guest booking routes", () => {
   it.each([
     "/booking/not-a-number/schedule",
     "/booking/0/form?start=2026-06-11T09%3A30%3A00%2B07%3A00",
+    "/booking/01/schedule",
+    "/booking/1e0/schedule",
+    "/booking/0x1/form?start=2026-06-11T09%3A30%3A00%2B07%3A00",
   ])("returns an invalid meeting type ID to the catalog with a notice: %s", async (entry) => {
     stubBookingApi()
     renderApp(entry)

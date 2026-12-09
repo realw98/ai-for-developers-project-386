@@ -4,7 +4,12 @@ import { Link, useLocation, useNavigate } from "react-router"
 import { Button } from "@/components/ui/button"
 import type { PublicMeetingType } from "@/generated/types.gen"
 import { usePublicMeetingTypes } from "@/pages/booking-route-data"
-import { CatalogSkeleton, BookingPageShell, LoadErrorCard } from "@/pages/booking-page-shared"
+import {
+  BookingNotice,
+  BookingPageShell,
+  CatalogSkeleton,
+  LoadErrorCard,
+} from "@/pages/booking-page-shared"
 import { schedulePath } from "@/pages/booking-route-utils"
 
 export function BookingCatalogPage() {
@@ -23,14 +28,7 @@ export function BookingCatalogPage() {
         <h2 id="meeting-type-catalog" className="text-xl font-semibold tracking-[-0.01em]">
           Выберите тип встречи
         </h2>
-        {notice !== undefined && (
-          <p
-            role="status"
-            className="mt-4 rounded-xl border border-[#e7e5df] bg-white px-4 py-3 text-sm text-[#4c5149]"
-          >
-            {notice}
-          </p>
-        )}
+        {notice !== undefined && <BookingNotice message={notice} />}
 
         {state.kind === "loading" && <CatalogSkeleton />}
 

@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useCallback, useEffect } from "react"
 import { useNavigate } from "react-router"
 
 import { toast } from "@/components/ui/toast"
@@ -12,6 +12,10 @@ export function useBookingTypeRoute(meetingTypeId: number | null) {
     state.kind === "ready"
       ? state.meetingTypes.find((type) => type.id === meetingTypeId)
       : undefined
+  const returnToCatalogWithRemovedType = useCallback(() => {
+    toast.add({ title: TYPE_REMOVED_MESSAGE, type: "info" })
+    navigate("/booking", { replace: true })
+  }, [navigate])
 
   useEffect(() => {
     if (meetingTypeId === null) {
@@ -23,10 +27,9 @@ export function useBookingTypeRoute(meetingTypeId: number | null) {
     }
 
     if (state.kind === "ready" && meetingType === undefined) {
-      toast.add({ title: TYPE_REMOVED_MESSAGE, type: "info" })
-      navigate("/booking", { replace: true })
+      returnToCatalogWithRemovedType()
     }
-  }, [meetingType, meetingTypeId, navigate, state.kind])
+  }, [meetingType, meetingTypeId, navigate, returnToCatalogWithRemovedType, state.kind])
 
-  return { state, meetingType, retry }
+  return { state, meetingType, retry, returnToCatalogWithRemovedType }
 }

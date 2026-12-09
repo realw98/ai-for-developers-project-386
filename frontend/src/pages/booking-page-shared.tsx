@@ -26,6 +26,17 @@ export function BookingPageShell({ title, children }: { title: string; children:
   )
 }
 
+export function BookingNotice({ message }: { message: string }) {
+  return (
+    <p
+      role="status"
+      className="mt-4 rounded-xl border border-[#e7e5df] bg-white px-4 py-3 text-sm text-[#4c5149]"
+    >
+      {message}
+    </p>
+  )
+}
+
 export function CatalogSkeleton() {
   return (
     <div role="status" aria-busy="true" className="mt-6 space-y-4">
