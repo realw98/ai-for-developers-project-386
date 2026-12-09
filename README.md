@@ -75,6 +75,10 @@ pnpm test:e2e
 
 E2E запускается только локально и не входит в CI. Если на портах 5000/5173 уже работают dev-серверы, они будут переиспользованы без изоляции БД.
 
+### Релизы
+
+Релизами управляет [release-please](https://github.com/googleapis/release-please) (`.github/workflows/release-please.yml`). Коммиты следуют [Conventional Commits](docs/agents/git-workflow.md): `feat:` поднимает минорную версию, `fix:` — патченную. При каждом пуше в `main` release-please открывает release PR с обновлением `version.txt` и `CHANGELOG.md`. После merge такого PR автоматически создаётся tag `vX.Y.Z` и GitHub Release. Текущая версия приложения хранится в `version.txt`.
+
 ---
 
 <details>
