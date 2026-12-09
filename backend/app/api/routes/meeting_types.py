@@ -7,6 +7,7 @@ from app.generated.models import (
     CreateMeetingTypeRequest,
     DuplicateMeetingTypeNameError,
     FieldError,
+    MeetingTypeNotFoundError,
     MeetingTypeValidationError,
     OwnerMeetingType,
     PublicMeetingType,
@@ -18,6 +19,7 @@ meeting_types_bp = Blueprint("meeting_types", __name__)
 DUPLICATE_NAME_MESSAGE = "Активный тип встречи с таким названием уже существует."
 VALIDATION_MESSAGE = "Проверьте корректность заполнения полей."
 INVALID_BODY_MESSAGE = "Некорректное тело запроса."
+NOT_FOUND_MESSAGE = "Тип встречи не найден или удалён."
 
 FIELD_MESSAGES = {
     "name": {
@@ -174,3 +176,32 @@ def create_meeting_type():
             return _duplicate_response()
 
         return jsonify(_serialize_meeting_type(meeting_type)), 201
+
+
+@meeting_types_bp.delete("/owner/meeting-types/<int:id>")
+def remove_meeting_type(id: int):
+    """Irreversibly retire a meeting type from the guest catalog.
+
+    The type and its existing meetings stay in the database; the name
+    becomes reusable. Removing an already removed type succeeds again,
+    so a repeated request after a lost response is not an error.
+    """
+    session_factory = current_app.extensions["db_session_factory"]
+    with session_factory() as session:
+        meeting_type = session.get(MeetingType, id)
+        if meeting_type is None:
+            return _not_found_response()
+
+        if meeting_type.status == "active":
+            meeting_type.status = "removed"
+            session.commit()
+
+    return "", 204
+
+
+def _not_found_response():
+    body = MeetingTypeNotFoundError(
+        code="MEETING_TYPE_NOT_FOUND",
+        message=NOT_FOUND_MESSAGE,
+    )
+    return jsonify(body.model_dump(mode="json")), 404

@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from app.models import MeetingType
 
 
@@ -217,3 +219,84 @@ class TestListOwnerMeetingTypes:
 
 def body_field_names(body):
     return [error["field"] for error in body["fieldErrors"]]
+
+
+class TestRemoveMeetingType:
+    def test_returns_no_content(self, client, db_session):
+        meeting_type = seed_type(db_session)
+
+        response = client.delete(f"/api/owner/meeting-types/{meeting_type.id}")
+
+        assert response.status_code == 204
+
+    def test_disappears_from_public_catalog_and_owner_active(self, client, db_session):
+        meeting_type = seed_type(db_session)
+
+        response = client.delete(f"/api/owner/meeting-types/{meeting_type.id}")
+        assert response.status_code == 204
+
+        public = client.get("/api/meeting-types")
+        assert public.json == []
+
+        owner = client.get("/api/owner/meeting-types")
+        assert owner.json == [
+            {
+                "id": meeting_type.id,
+                "name": "Звонок",
+                "description": "Короткий звонок",
+                "durationMinutes": 15,
+                "status": "removed",
+            },
+        ]
+
+    def test_repeated_removal_succeeds(self, client, db_session):
+        meeting_type = seed_type(db_session)
+
+        assert client.delete(f"/api/owner/meeting-types/{meeting_type.id}").status_code == 204
+        assert client.delete(f"/api/owner/meeting-types/{meeting_type.id}").status_code == 204
+
+    def test_unknown_id_returns_not_found(self, client):
+        response = client.delete("/api/owner/meeting-types/999")
+
+        assert response.status_code == 404
+        assert response.json == {
+            "code": "MEETING_TYPE_NOT_FOUND",
+            "message": "Тип встречи не найден или удалён.",
+        }
+
+    def test_removed_name_can_be_reused_after_delete(self, client, db_session):
+        meeting_type = seed_type(db_session, name="Звонок", name_key="звонок")
+
+        response = client.delete(f"/api/owner/meeting-types/{meeting_type.id}")
+        assert response.status_code == 204
+
+        recreated = create_type(client, name="звонок")
+
+        assert recreated.status_code == 201
+        assert recreated.json["status"] == "active"
+
+    def test_removed_type_booking_stays_in_owner_list(self, client, db_session):
+        meeting_type = seed_type(db_session)
+        from app.models import Booking
+
+        db_session.add(
+            Booking(
+                meeting_type_id=meeting_type.id,
+                guest_name="Иван Петров",
+                guest_email="ivan@example.com",
+                # Any future interval: the owner list only needs the row
+                # to still be there with the type's new status.
+                start=datetime(2999, 1, 1, 9, 0),
+                end=datetime(2999, 1, 1, 9, 30),
+            )
+        )
+        db_session.commit()
+
+        response = client.delete(f"/api/owner/meeting-types/{meeting_type.id}")
+        assert response.status_code == 204
+
+        bookings = client.get("/api/owner/bookings")
+        assert bookings.status_code == 200
+        assert len(bookings.json) == 1
+        assert bookings.json[0]["meetingTypeName"] == "Звонок"
+        assert bookings.json[0]["meetingTypeStatus"] == "removed"

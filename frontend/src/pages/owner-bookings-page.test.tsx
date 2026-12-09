@@ -51,7 +51,7 @@ describe("owner bookings page", () => {
   })
 
   it("shows a loading skeleton before the list is ready", async () => {
-    let releaseList: (() => void) | null = null
+    let releaseList: () => void = () => {}
     const gate = new Promise<void>((resolve) => {
       releaseList = resolve
     })
@@ -65,7 +65,7 @@ describe("owner bookings page", () => {
     expect(screen.getByRole("status")).toBeInTheDocument()
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
-    releaseList?.()
+    releaseList()
 
     await waitFor(() => expect(screen.getByText("Нет предстоящих встреч")).toBeInTheDocument())
   })

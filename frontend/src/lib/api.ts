@@ -8,4 +8,5 @@ export {
   listOwnerBookings,
   listOwnerMeetingTypes,
   listPublicMeetingTypes,
+  removeMeetingType,
 } from "../generated/sdk.gen"
