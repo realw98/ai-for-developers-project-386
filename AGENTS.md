@@ -44,6 +44,6 @@ Use the standard labels `needs-triage`, `needs-info`, `ready-for-agent`, `ready-
 
 Single-context: root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
 
-### Commits
+### Commits and Pull requests
 
 See `docs/agents/git-workflow.md`
