@@ -59,6 +59,22 @@ make dev-frontend
 
 TODO
 
+### Тесты
+
+```bash
+make test          # unit-тесты frontend и backend
+```
+
+Локальный Playwright E2E (Chromium) поднимает backend с изолированной временной SQLite-БД и dev-сервер frontend:
+
+```bash
+cd frontend
+pnpm test:e2e:install   # один раз, установка браузера
+pnpm test:e2e
+```
+
+E2E запускается только локально и не входит в CI. Если на портах 5000/5173 уже работают dev-серверы, они будут переиспользованы без изоляции БД.
+
 ---
 
 <details>

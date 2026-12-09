@@ -8,11 +8,17 @@ export function HomePage() {
         <div className="absolute -right-24 top-28 size-72 rounded-full border border-[#ebe9e3] sm:right-20 sm:top-40" />
       </div>
 
-      <header className="relative mx-auto flex w-full max-w-7xl items-center px-6 py-7 sm:px-10 lg:px-16">
+      <header className="relative mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-7 sm:px-10 lg:px-16">
         <p className="flex items-center gap-3 text-sm font-medium tracking-wide text-[#4c5149]">
           <span aria-hidden="true" className="size-2 rounded-full bg-[#63705d]" />
           Календарь встреч
         </p>
+        <Link
+          className="inline-flex min-h-10 items-center rounded-full border border-[#d6d8d1] px-5 py-2 text-sm font-medium text-[#30352e] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#252a23]"
+          to="/owner/meeting-types"
+        >
+          Администрирование
+        </Link>
       </header>
 
       <section className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-6 pb-24 pt-16 sm:px-10 sm:pb-32 lg:px-16">
