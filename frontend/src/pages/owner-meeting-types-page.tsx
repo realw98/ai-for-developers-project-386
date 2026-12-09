@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import { Link } from "react-router"
 
 import { MeetingTypeForm } from "@/components/meeting-type-form"
+import { OwnerNav } from "@/components/owner-nav"
 import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
 import type { OwnerMeetingType } from "@/generated/types.gen"
@@ -52,6 +53,7 @@ export function OwnerMeetingTypesPage() {
         <p className="mt-6 text-xs font-semibold tracking-[0.2em] text-[#687362] uppercase sm:text-sm">
           Администрирование
         </p>
+        <OwnerNav active="/owner/meeting-types" />
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-4xl leading-tight font-semibold tracking-[-0.04em] sm:text-5xl">
             Типы встреч

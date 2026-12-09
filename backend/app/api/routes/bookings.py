@@ -1,9 +1,10 @@
 import sqlite3
 import time
-from datetime import UTC
+from datetime import UTC, datetime
 
 from flask import Blueprint, current_app, jsonify, request
 from pydantic import ValidationError
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, OperationalError
 
 from app.generated.models import (
@@ -14,6 +15,7 @@ from app.generated.models import (
     FieldError,
     MeetingTypeNotFoundError,
     MeetingTypeValidationError,
+    OwnerBooking,
 )
 from app.models import Booking, MeetingType
 from app.models.booking import OVERLAP_ABORT_MESSAGE
@@ -231,3 +233,40 @@ def _not_found_response():
         message=NOT_FOUND_MESSAGE,
     )
     return jsonify(body.model_dump(mode="json")), 404
+
+
+@bookings_bp.get("/owner/bookings")
+def list_owner_bookings():
+    """Upcoming bookings of all meeting types, earliest start first.
+
+    A booking is upcoming while its start is not before the current
+    moment; meetings already in progress or completed are excluded.
+    Bookings of removed meeting types keep appearing until they start.
+    """
+    session_factory = current_app.extensions["db_session_factory"]
+    zone = get_calendar_zone()
+    now_utc = datetime.now(UTC).replace(tzinfo=None)
+
+    with session_factory() as session:
+        rows = session.execute(
+            select(Booking, MeetingType)
+            .join(MeetingType, Booking.meeting_type_id == MeetingType.id)
+            .where(Booking.start >= now_utc)
+            .order_by(Booking.start)
+        ).all()
+
+    body = [
+        OwnerBooking(
+            id=booking.id,
+            guestName=booking.guest_name,
+            guestEmail=booking.guest_email,
+            meetingTypeId=meeting_type.id,
+            meetingTypeName=meeting_type.name,
+            meetingTypeStatus=meeting_type.status,
+            start=booking.start.replace(tzinfo=UTC).astimezone(zone),
+            end=booking.end.replace(tzinfo=UTC).astimezone(zone),
+            timeZone=zone.key,
+        ).model_dump(mode="json")
+        for booking, meeting_type in rows
+    ]
+    return jsonify(body), 200

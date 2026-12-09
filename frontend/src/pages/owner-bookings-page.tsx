@@ -1,0 +1,158 @@
+import { useCallback, useEffect, useState } from "react"
+import { Link } from "react-router"
+
+import { OwnerNav } from "@/components/owner-nav"
+import { Button } from "@/components/ui/button"
+import type { OwnerBooking } from "@/generated/types.gen"
+import { formatBookingDate } from "@/lib/booking-route-utils"
+import { formatSlotTime } from "@/lib/plain-date"
+import { listOwnerBookings } from "@/lib/api"
+
+type LoadState = "loading" | "error" | "ready"
+
+export function OwnerBookingsPage() {
+  const [bookings, setBookings] = useState<OwnerBooking[]>([])
+  const [loadState, setLoadState] = useState<LoadState>("loading")
+
+  const loadBookings = useCallback(async () => {
+    const { data, response } = await listOwnerBookings()
+
+    if (!response?.ok || data === undefined) {
+      setLoadState("error")
+      return
+    }
+
+    setBookings(data)
+    setLoadState("ready")
+  }, [])
+
+  useEffect(() => {
+    void loadBookings()
+  }, [loadBookings])
+
+  return (
+    <main className="min-h-screen w-full bg-[#f7f6f2] px-6 py-12 text-[#20251f] sm:px-10 lg:px-16">
+      <div className="mx-auto w-full max-w-3xl">
+        <Link
+          className="text-sm font-medium text-[#666a62] transition-colors hover:text-[#30352e]"
+          to="/"
+        >
+          <span aria-hidden="true">←</span> На главную
+        </Link>
+
+        <p className="mt-6 text-xs font-semibold tracking-[0.2em] text-[#687362] uppercase sm:text-sm">
+          Администрирование
+        </p>
+        <OwnerNav active="/owner/bookings" />
+        <h1 className="mt-6 text-4xl leading-tight font-semibold tracking-[-0.04em] sm:text-5xl">
+          Предстоящие встречи
+        </h1>
+        <p className="mt-5 text-base leading-7 text-[#666a62]">
+          Все забронированные встречи гостей — от ближайшей к дальней.
+        </p>
+
+        {loadState === "loading" && <BookingsSkeleton />}
+
+        {loadState === "error" && (
+          <section className="mt-8 rounded-2xl border border-[#d6d8d1] bg-white p-8 text-center">
+            <h2 className="text-lg font-semibold">Не удалось загрузить встречи</h2>
+            <p className="mt-2 text-sm text-[#666a62]">Проверьте подключение и попробуйте снова.</p>
+            <Button
+              variant="outline"
+              className="mt-5"
+              onClick={() => {
+                setLoadState("loading")
+                void loadBookings()
+              }}
+            >
+              Повторить
+            </Button>
+          </section>
+        )}
+
+        {loadState === "ready" && bookings.length === 0 && (
+          <section className="mt-8 rounded-2xl border border-[#d6d8d1] bg-white p-10 text-center">
+            <h2 className="text-lg font-semibold">Нет предстоящих встреч</h2>
+            <p className="mt-2 text-sm leading-6 text-[#666a62]">
+              Здесь появятся встречи, забронированные гостями.
+            </p>
+          </section>
+        )}
+
+        {loadState === "ready" && bookings.length > 0 && <BookingsAgenda bookings={bookings} />}
+      </div>
+    </main>
+  )
+}
+
+function BookingsAgenda({ bookings }: { bookings: OwnerBooking[] }) {
+  const timeZone = bookings[0].timeZone
+  // The API already sorts by start, so grouping consecutive dates keeps
+  // the agenda in the server's chronological order.
+  const days: { date: string; entries: OwnerBooking[] }[] = []
+  for (const booking of bookings) {
+    const date = booking.start.slice(0, 10)
+    const lastDay = days.at(-1)
+    if (lastDay !== undefined && lastDay.date === date) {
+      lastDay.entries.push(booking)
+    } else {
+      days.push({ date, entries: [booking] })
+    }
+  }
+
+  return (
+    <div className="mt-8">
+      <p className="text-sm text-[#8a8f85]">Время указано в часовом поясе {timeZone}</p>
+      {days.map((day) => (
+        <section key={day.date} aria-labelledby={`booking-day-${day.date}`} className="mt-8">
+          <h2
+            id={`booking-day-${day.date}`}
+            className="text-sm font-semibold tracking-[0.15em] text-[#687362] uppercase"
+          >
+            {formatBookingDate(day.date)}
+          </h2>
+          <ul className="mt-4 space-y-4">
+            {day.entries.map((booking) => (
+              <BookingCard key={booking.id} booking={booking} />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+function BookingCard({ booking }: { booking: OwnerBooking }) {
+  const timeLabel = `${formatSlotTime(booking.start)}–${formatSlotTime(booking.end)}`
+
+  return (
+    <li className="rounded-2xl border border-[#d6d8d1] bg-white p-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="font-semibold">{timeLabel}</p>
+        <h3 className="text-lg font-semibold tracking-[-0.01em]">{booking.meetingTypeName}</h3>
+        {booking.meetingTypeStatus === "removed" && (
+          <span className="rounded-full border border-[#e7e5df] px-2.5 py-0.5 text-xs font-medium text-[#8a8f85]">
+            Тип удалён
+          </span>
+        )}
+      </div>
+      <p className="mt-2 text-sm text-[#666a62]">
+        {booking.guestName} · {booking.guestEmail}
+      </p>
+    </li>
+  )
+}
+
+function BookingsSkeleton() {
+  return (
+    <div role="status" aria-busy="true" className="mt-8 space-y-4">
+      <span className="sr-only">Загружаем предстоящие встречи…</span>
+      {[0, 1, 2].map((row) => (
+        <div
+          key={row}
+          className="h-20 animate-pulse rounded-2xl border border-[#e7e5df] bg-white"
+        />
+      ))}
+    </div>
+  )
+}

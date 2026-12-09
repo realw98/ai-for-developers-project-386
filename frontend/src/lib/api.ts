@@ -5,6 +5,7 @@ export {
   createMeetingType,
   getBookingWindow,
   getMeetingTypeAvailability,
+  listOwnerBookings,
   listOwnerMeetingTypes,
   listPublicMeetingTypes,
 } from "../generated/sdk.gen"
