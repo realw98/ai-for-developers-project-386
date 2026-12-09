@@ -125,6 +125,49 @@ class TestCreateMeetingType:
         assert response.json["code"] == "VALIDATION_ERROR"
 
 
+class TestListPublicMeetingTypes:
+    def test_empty_list(self, client):
+        response = client.get("/api/meeting-types")
+
+        assert response.status_code == 200
+        assert response.json == []
+
+    def test_returns_only_active_types_alphabetically(self, client, db_session):
+        create_type(client, name="РАЗБОР")
+        create_type(client, name="Звонок")
+        create_type(client, name="Анализ")
+        seed_type(
+            db_session,
+            name="Удалённый",
+            name_key="удалённый",
+            status="removed",
+        )
+
+        response = client.get("/api/meeting-types")
+
+        assert response.status_code == 200
+        assert response.json == [
+            {
+                "id": 3,
+                "name": "Анализ",
+                "description": "Первая встреча для знакомства",
+                "durationMinutes": 30,
+            },
+            {
+                "id": 2,
+                "name": "Звонок",
+                "description": "Первая встреча для знакомства",
+                "durationMinutes": 30,
+            },
+            {
+                "id": 1,
+                "name": "РАЗБОР",
+                "description": "Первая встреча для знакомства",
+                "durationMinutes": 30,
+            },
+        ]
+
+
 class TestListOwnerMeetingTypes:
     def test_empty_list(self, client):
         response = client.get("/api/owner/meeting-types")
