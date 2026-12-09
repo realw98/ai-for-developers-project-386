@@ -1,9 +1,10 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { MemoryRouter } from "react-router"
+import { MemoryRouter, useLocation } from "react-router"
 
 import { client } from "@/generated/client.gen"
+import { AppRoutes } from "@/app/router"
 import type {
   BookingConfirmation,
   BookingWindow,
@@ -11,7 +12,6 @@ import type {
   MeetingTypeAvailability,
   PublicMeetingType,
 } from "@/generated/types.gen"
-import { BookingPage } from "@/pages/booking-page"
 import { Toaster } from "@/components/ui/toast"
 
 const jsonResponse = (body: unknown, status = 200) =>
@@ -90,11 +90,23 @@ function stubFetch(handler: RequestHandler) {
   return fetchMock
 }
 
+function CurrentLocation() {
+  const location = useLocation()
+
+  return (
+    <output aria-label="Current URL">
+      {location.pathname}
+      {location.search}
+    </output>
+  )
+}
+
 function renderPage() {
   return render(
     <Toaster>
-      <MemoryRouter>
-        <BookingPage />
+      <MemoryRouter initialEntries={["/booking"]}>
+        <CurrentLocation />
+        <AppRoutes />
       </MemoryRouter>
     </Toaster>,
   )
@@ -594,11 +606,12 @@ describe("booking page", () => {
     expect(screen.getByLabelText("Email")).toHaveValue("не-email")
   })
 
-  it("returns to the slots with a notice on a conflict and keeps guest data", async () => {
+  it("returns to the same date with a toast on a conflict and keeps guest data", async () => {
     const user = userEvent.setup()
     let availabilityRequests = 0
+    const availabilityDates: (string | null)[] = []
     let bookingRequests = 0
-    stubFetch(({ url, method }) => {
+    stubFetch(({ url, method, query }) => {
       if (url === "/api/meeting-types") {
         return jsonResponse([publicType()])
       }
@@ -607,6 +620,16 @@ describe("booking page", () => {
       }
       if (url === "/api/meeting-types/1/availability") {
         availabilityRequests += 1
+        availabilityDates.push(query.get("date"))
+        if (availabilityRequests > 1) {
+          return jsonResponse(
+            availability({
+              slots: availability().slots.filter(
+                (slot) => slot.start !== "2026-06-11T09:30:00+07:00",
+              ),
+            }),
+          )
+        }
         return jsonResponse(availability())
       }
       if (url === "/api/bookings" && method === "POST") {
@@ -627,14 +650,30 @@ describe("booking page", () => {
     await user.click(screen.getByRole("button", { name: "Забронировать" }))
 
     expect(
-      await screen.findByText("Это время уже заняли. Выберите другое время."),
+      await screen.findByText("Это время уже заняли. Выберите другое время.", {
+        selector: '[data-slot="toast-title"]',
+      }),
     ).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.getByLabelText("Current URL").textContent).toBe(
+        "/booking/1/schedule?date=2026-06-11",
+      ),
+    )
+    await waitFor(() => expect(availabilityRequests).toBe(2))
     expect(screen.getByRole("button", { name: slotButtonName("09:00–09:30") })).toBeInTheDocument()
-    expect(availabilityRequests).toBe(2)
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: slotButtonName("09:30–10:00") })).toBeNull(),
+    )
+    expect(availabilityDates).toEqual(["2026-06-11", "2026-06-11"])
     expect(bookingRequests).toBe(1)
 
     await user.click(screen.getByRole("button", { name: slotButtonName("10:00–10:30") }))
 
+    await waitFor(() =>
+      expect(screen.getByLabelText("Current URL").textContent).toBe(
+        "/booking/1/form?start=2026-06-11T10%3A00%3A00%2B07%3A00",
+      ),
+    )
     expect(await screen.findByLabelText("Имя")).toHaveValue("Иван Петров")
     expect(screen.getByLabelText("Email")).toHaveValue("ivan@example.com")
   })
@@ -680,6 +719,13 @@ describe("booking page", () => {
         "Сервер сейчас перегружен. Повторите бронирование через некоторое время.",
       ),
     ).toBeInTheDocument()
+    expect(screen.getByLabelText("Current URL").textContent).toBe(
+      "/booking/1/form?start=2026-06-11T09%3A30%3A00%2B07%3A00",
+    )
+    expect(screen.getByText("09:30–10:00")).toBeInTheDocument()
+    expect(screen.getByLabelText("Имя")).toHaveValue("Иван Петров")
+    expect(screen.getByLabelText("Email")).toHaveValue("ivan@example.com")
+    expect(bookingRequests).toBe(1)
     expect(screen.getByRole("button", { name: "Забронировать" })).toBeEnabled()
 
     await user.click(screen.getByRole("button", { name: "Забронировать" }))
@@ -687,6 +733,7 @@ describe("booking page", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Встреча забронирована" }),
     ).toBeInTheDocument()
+    expect(screen.getByLabelText("Current URL").textContent).toBe("/booking/confirmation")
   })
 
   it("returns to the catalog with a notice when the type is removed during submit", async () => {

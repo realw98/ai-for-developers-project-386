@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
-import { Link, useNavigate } from "react-router"
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router"
 import { format } from "date-fns"
 import { ru } from "date-fns/locale"
 import { CircleCheckIcon, Loader2Icon } from "lucide-react"
@@ -31,9 +31,49 @@ type SlotsState =
 const STALE_WINDOW_MESSAGE = "Окно записи изменилось. Выберите дату заново."
 const TYPE_REMOVED_MESSAGE = "Этот тип встречи больше не доступен. Выберите другой."
 const SLOT_TAKEN_MESSAGE = "Это время уже заняли. Выберите другое время."
+const INVALID_SLOT_MESSAGE = "Выбранное время больше недоступно. Выберите другой слот."
+
+type BookingRoute =
+  | { kind: "catalog" }
+  | { kind: "schedule"; meetingTypeId: number }
+  | { kind: "form"; meetingTypeId: number }
+  | { kind: "confirmation" }
+  | { kind: "invalid" }
+
+function parseBookingRoute(pathname: string): BookingRoute {
+  if (pathname === "/booking" || pathname === "/booking/") {
+    return { kind: "catalog" }
+  }
+  if (pathname === "/booking/confirmation") {
+    return { kind: "confirmation" }
+  }
+
+  const match = pathname.match(/^\/booking\/([^/]+)\/(schedule|form)\/?$/)
+  if (match === null) {
+    return { kind: "invalid" }
+  }
+
+  const meetingTypeId = Number(match[1])
+  if (!Number.isSafeInteger(meetingTypeId) || meetingTypeId < 1) {
+    return { kind: "invalid" }
+  }
+
+  return { kind: match[2] as "schedule" | "form", meetingTypeId }
+}
+
+function isValidPlainDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && formatPlainDate(parsePlainDate(value)) === value
+}
+
+function schedulePath(meetingTypeId: number, date?: string): string {
+  return `/booking/${meetingTypeId}/schedule${date === undefined ? "" : `?date=${date}`}`
+}
 
 export function BookingPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const route = useMemo(() => parseBookingRoute(location.pathname), [location.pathname])
   const [meetingTypes, setMeetingTypes] = useState<PublicMeetingType[]>([])
   const [catalogState, setCatalogState] = useState<CatalogState>("loading")
   const [selectedType, setSelectedType] = useState<PublicMeetingType | null>(null)
@@ -43,11 +83,17 @@ export function BookingPage() {
   const [slotsState, setSlotsState] = useState<SlotsState>({ kind: "idle" })
   const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(null)
   const [staleWindowNotice, setStaleWindowNotice] = useState<string | null>(null)
-  const [slotTakenNotice, setSlotTakenNotice] = useState<string | null>(null)
   const [guestName, setGuestName] = useState("")
   const [guestEmail, setGuestEmail] = useState("")
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null)
   const availabilityRequestSeq = useRef(0)
+  const processedRouteRef = useRef<string | null>(null)
+  const windowRequestInFlight = useRef(false)
+  const availabilityCacheRef = useRef<{
+    meetingTypeId: number
+    date: string
+    slots: AvailableSlot[]
+  } | null>(null)
 
   const loadMeetingTypes = useCallback(async () => {
     setCatalogState("loading")
@@ -67,16 +113,26 @@ export function BookingPage() {
   }, [loadMeetingTypes])
 
   const loadWindow = useCallback(async () => {
-    setWindowState("loading")
-    const { data, response } = await getBookingWindow()
-
-    if (!response?.ok || data === undefined) {
-      setWindowState("error")
+    if (windowRequestInFlight.current) {
       return
     }
 
-    setBookingWindow(data)
-    setWindowState("ready")
+    windowRequestInFlight.current = true
+    setWindowState("loading")
+
+    try {
+      const { data, response } = await getBookingWindow()
+
+      if (!response?.ok || data === undefined) {
+        setWindowState("error")
+        return
+      }
+
+      setBookingWindow(data)
+      setWindowState("ready")
+    } finally {
+      windowRequestInFlight.current = false
+    }
   }, [])
 
   useEffect(() => {
@@ -88,19 +144,66 @@ export function BookingPage() {
 
   const resetSchedulingState = useCallback(() => {
     availabilityRequestSeq.current += 1
+    availabilityCacheRef.current = null
     setSelectedDate(null)
     setSelectedSlot(null)
     setSlotsState({ kind: "idle" })
     setStaleWindowNotice(null)
-    setSlotTakenNotice(null)
   }, [])
 
   const returnToCatalogWithTypeRemoved = useCallback(() => {
     toast.add({ title: TYPE_REMOVED_MESSAGE, type: "info" })
     setSelectedType(null)
     resetSchedulingState()
+    navigate("/booking", { replace: true })
     void loadMeetingTypes()
-  }, [loadMeetingTypes, resetSchedulingState])
+  }, [loadMeetingTypes, navigate, resetSchedulingState])
+
+  useEffect(() => {
+    if (route.kind === "confirmation") {
+      if (confirmation === null) {
+        navigate("/booking", { replace: true })
+      }
+      return
+    }
+
+    if (route.kind === "catalog") {
+      if (selectedType !== null) {
+        setSelectedType(null)
+        resetSchedulingState()
+      }
+      return
+    }
+
+    if (route.kind === "invalid") {
+      navigate("/booking", { replace: true })
+      return
+    }
+
+    if (catalogState !== "ready") {
+      return
+    }
+
+    const type = meetingTypes.find((meetingType) => meetingType.id === route.meetingTypeId)
+    if (type === undefined) {
+      returnToCatalogWithTypeRemoved()
+      return
+    }
+
+    if (selectedType?.id !== type.id) {
+      setSelectedType(type)
+      resetSchedulingState()
+    }
+  }, [
+    catalogState,
+    confirmation,
+    meetingTypes,
+    navigate,
+    resetSchedulingState,
+    returnToCatalogWithTypeRemoved,
+    route,
+    selectedType,
+  ])
 
   const loadSlots = useCallback(
     async (typeId: number, dateValue: string) => {
@@ -117,6 +220,11 @@ export function BookingPage() {
       }
 
       if (data !== undefined) {
+        availabilityCacheRef.current = {
+          meetingTypeId: typeId,
+          date: dateValue,
+          slots: data.slots,
+        }
         if (data.slots.length > 0) {
           setSlotsState({ kind: "ready", slots: data.slots, timeZone: data.timeZone })
         } else {
@@ -133,23 +241,26 @@ export function BookingPage() {
       if (error?.code === "VALIDATION_ERROR") {
         resetSchedulingState()
         setStaleWindowNotice(STALE_WINDOW_MESSAGE)
+        navigate(schedulePath(typeId), { replace: true })
         void loadWindow()
         return
       }
 
       setSlotsState({ kind: "error" })
     },
-    [loadWindow, resetSchedulingState, returnToCatalogWithTypeRemoved],
+    [loadWindow, navigate, resetSchedulingState, returnToCatalogWithTypeRemoved],
   )
 
   const handleSelectType = (meetingType: PublicMeetingType) => {
     setSelectedType(meetingType)
     resetSchedulingState()
+    navigate(schedulePath(meetingType.id))
   }
 
   const handleBackToCatalog = () => {
     setSelectedType(null)
     resetSchedulingState()
+    navigate("/booking")
   }
 
   const handleDateSelect = (day: Date | undefined) => {
@@ -160,23 +271,161 @@ export function BookingPage() {
     setSelectedDate(day)
     setSelectedSlot(null)
     setStaleWindowNotice(null)
-    setSlotTakenNotice(null)
-    void loadSlots(selectedType.id, formatPlainDate(day))
+    availabilityCacheRef.current = null
+    processedRouteRef.current = null
+    setSearchParams({ date: formatPlainDate(day) })
+  }
+
+  const handleRetrySlots = () => {
+    if (selectedType === null || selectedDate === null) {
+      return
+    }
+
+    void loadSlots(selectedType.id, formatPlainDate(selectedDate))
   }
 
   const handleSlotTaken = () => {
-    setSlotTakenNotice(SLOT_TAKEN_MESSAGE)
+    toast.add({ title: SLOT_TAKEN_MESSAGE, type: "warning" })
     setSelectedSlot(null)
     if (selectedType !== null && selectedDate !== null) {
-      void loadSlots(selectedType.id, formatPlainDate(selectedDate))
+      availabilityCacheRef.current = null
+      processedRouteRef.current = null
+      navigate(schedulePath(selectedType.id, formatPlainDate(selectedDate)))
     }
   }
 
   const handleBooked = (booked: BookingConfirmation) => {
     setConfirmation(booked)
+    navigate("/booking/confirmation")
   }
 
-  if (confirmation !== null) {
+  const handleSelectSlot = (slot: AvailableSlot) => {
+    if (selectedType === null) {
+      return
+    }
+    setSelectedSlot(slot)
+    navigate(`/booking/${selectedType.id}/form?start=${encodeURIComponent(slot.start)}`)
+  }
+
+  useEffect(() => {
+    if (route.kind !== "schedule" && route.kind !== "form") {
+      return
+    }
+    if (selectedType === null || bookingWindow === null || windowState !== "ready") {
+      return
+    }
+
+    const requestedStart = route.kind === "form" ? searchParams.get("start") : null
+    const dateValue =
+      route.kind === "schedule" ? searchParams.get("date") : (requestedStart?.slice(0, 10) ?? null)
+
+    if (
+      route.kind === "form" &&
+      (requestedStart === null ||
+        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(
+          requestedStart,
+        ))
+    ) {
+      setSelectedSlot(null)
+      setStaleWindowNotice(INVALID_SLOT_MESSAGE)
+      navigate(
+        schedulePath(
+          route.meetingTypeId,
+          selectedDate === null ? undefined : formatPlainDate(selectedDate),
+        ),
+        { replace: true },
+      )
+      return
+    }
+
+    if (dateValue === null) {
+      if (selectedDate !== null) {
+        setSelectedDate(null)
+      }
+      if (selectedSlot !== null) {
+        setSelectedSlot(null)
+      }
+      if (slotsState.kind !== "idle") {
+        setSlotsState({ kind: "idle" })
+      }
+      availabilityCacheRef.current = null
+      return
+    }
+
+    if (!isValidPlainDate(dateValue) || !bookingWindow.selectableDates.includes(dateValue)) {
+      setSelectedDate(null)
+      setSelectedSlot(null)
+      setSlotsState({ kind: "idle" })
+      setStaleWindowNotice(STALE_WINDOW_MESSAGE)
+      availabilityCacheRef.current = null
+      navigate(schedulePath(route.meetingTypeId), { replace: true })
+      return
+    }
+
+    if (selectedDate === null || formatPlainDate(selectedDate) !== dateValue) {
+      setSelectedDate(parsePlainDate(dateValue))
+    }
+
+    const routeToken = `${route.kind}:${route.meetingTypeId}:${dateValue}:${requestedStart ?? ""}`
+    if (route.kind === "form" && selectedSlot?.start === requestedStart) {
+      return
+    }
+
+    if (route.kind === "form") {
+      const cachedAvailability = availabilityCacheRef.current
+      const currentAvailability =
+        selectedDate !== null &&
+        formatPlainDate(selectedDate) === dateValue &&
+        slotsState.kind === "ready"
+          ? {
+              meetingTypeId: route.meetingTypeId,
+              date: dateValue,
+              slots: slotsState.slots,
+            }
+          : null
+      const availability =
+        cachedAvailability?.meetingTypeId === route.meetingTypeId &&
+        cachedAvailability.date === dateValue
+          ? cachedAvailability
+          : currentAvailability
+      if (availability !== null) {
+        const matchingSlot = availability.slots.find((slot) => slot.start === requestedStart)
+        if (matchingSlot !== undefined) {
+          setSelectedSlot(matchingSlot)
+          return
+        }
+        setSelectedSlot(null)
+        setStaleWindowNotice(INVALID_SLOT_MESSAGE)
+        navigate(schedulePath(route.meetingTypeId, dateValue), { replace: true })
+        return
+      }
+    }
+
+    if (processedRouteRef.current === routeToken) {
+      return
+    }
+    processedRouteRef.current = routeToken
+
+    setSelectedSlot(null)
+    void loadSlots(route.meetingTypeId, dateValue)
+  }, [
+    bookingWindow,
+    loadSlots,
+    navigate,
+    route,
+    searchParams,
+    selectedDate,
+    selectedSlot,
+    slotsState,
+    selectedType,
+    windowState,
+  ])
+
+  if (route.kind === "confirmation") {
+    if (confirmation === null) {
+      return null
+    }
+
     return (
       <main className="min-h-screen w-full bg-[#f7f6f2] px-6 py-12 text-[#20251f] sm:px-10 lg:px-16">
         <div className="mx-auto w-full max-w-5xl">
@@ -220,7 +469,7 @@ export function BookingPage() {
           Договориться о встрече
         </h1>
 
-        {selectedType === null ? (
+        {route.kind === "catalog" ? (
           <section aria-labelledby="meeting-type-catalog" className="mt-10">
             <h2 id="meeting-type-catalog" className="text-xl font-semibold tracking-[-0.01em]">
               Выберите тип встречи
@@ -250,7 +499,7 @@ export function BookingPage() {
                 </ul>
               ))}
           </section>
-        ) : (
+        ) : route.kind === "schedule" ? (
           <section aria-labelledby="date-time-step" className="mt-10">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="date-time-step" className="text-xl font-semibold tracking-[-0.01em]">
@@ -260,9 +509,18 @@ export function BookingPage() {
                 Сменить тип
               </Button>
             </div>
-            <p className="mt-3 text-sm text-[#666a62]">
-              {selectedType.name} · {selectedType.durationMinutes} минут
-            </p>
+            {selectedType === null && catalogState === "loading" && <CatalogSkeleton />}
+            {selectedType === null && catalogState === "error" && (
+              <LoadErrorCard
+                title="Не удалось загрузить типы встреч"
+                onRetry={() => void loadMeetingTypes()}
+              />
+            )}
+            {selectedType !== null && (
+              <p className="mt-3 text-sm text-[#666a62]">
+                {selectedType.name} · {selectedType.durationMinutes} минут
+              </p>
+            )}
 
             {staleWindowNotice !== null && (
               <p
@@ -273,83 +531,103 @@ export function BookingPage() {
               </p>
             )}
 
-            <div className="mt-6 grid gap-8 lg:grid-cols-2">
-              <div>
-                {windowState === "loading" && <CalendarSkeleton />}
+            {selectedType !== null && (
+              <div className="mt-6 grid gap-8 lg:grid-cols-2">
+                <div>
+                  {windowState === "loading" && <CalendarSkeleton />}
 
-                {windowState === "error" && (
-                  <LoadErrorCard
-                    title="Не удалось загрузить календарь"
-                    onRetry={() => void loadWindow()}
-                  />
-                )}
-
-                {windowState === "ready" && bookingWindow !== null && (
-                  <>
-                    <Calendar
-                      mode="single"
-                      locale={ruCalendarLocale}
-                      selected={selectedDate ?? undefined}
-                      onSelect={handleDateSelect}
-                      defaultMonth={parsePlainDate(bookingWindow.startDate)}
-                      startMonth={parsePlainDate(bookingWindow.startDate)}
-                      endMonth={parsePlainDate(bookingWindow.endDate)}
-                      disabled={(day) =>
-                        !bookingWindow.selectableDates.includes(formatPlainDate(day))
-                      }
-                      className="rounded-2xl border border-[#d6d8d1] bg-white p-4"
+                  {windowState === "error" && (
+                    <LoadErrorCard
+                      title="Не удалось загрузить календарь"
+                      onRetry={() => void loadWindow()}
                     />
-                    <p className="mt-3 text-sm text-[#8a8f85]">
-                      Запись открыта с {formatDateLabel(bookingWindow.startDate)} по{" "}
-                      {formatDateLabel(bookingWindow.endDate)} — выберите будний день.
-                    </p>
-                  </>
-                )}
-              </div>
+                  )}
 
-              <div>
-                {slotTakenNotice !== null && selectedSlot === null && (
-                  <p
-                    role="status"
-                    className="mb-4 rounded-xl border border-[#e7e5df] bg-white px-4 py-3 text-sm text-[#4c5149]"
-                  >
-                    {slotTakenNotice}
-                  </p>
-                )}
-                {selectedSlot !== null && selectedType !== null && selectedDate !== null ? (
-                  <BookingSummary
-                    meetingType={selectedType}
-                    slot={selectedSlot}
-                    day={selectedDate}
-                    timeZone={slotsTimeZone(slotsState) ?? bookingWindow?.timeZone ?? null}
-                    onBack={() => setSelectedSlot(null)}
-                    onSlotTaken={handleSlotTaken}
-                    onTypeRemoved={returnToCatalogWithTypeRemoved}
-                    onBooked={handleBooked}
-                    guestName={guestName}
-                    guestEmail={guestEmail}
-                    onGuestNameChange={setGuestName}
-                    onGuestEmailChange={setGuestEmail}
-                  />
-                ) : (
+                  {windowState === "ready" && bookingWindow !== null && (
+                    <>
+                      <Calendar
+                        mode="single"
+                        locale={ruCalendarLocale}
+                        selected={selectedDate ?? undefined}
+                        onSelect={handleDateSelect}
+                        defaultMonth={parsePlainDate(bookingWindow.startDate)}
+                        startMonth={parsePlainDate(bookingWindow.startDate)}
+                        endMonth={parsePlainDate(bookingWindow.endDate)}
+                        disabled={(day) =>
+                          !bookingWindow.selectableDates.includes(formatPlainDate(day))
+                        }
+                        className="rounded-2xl border border-[#d6d8d1] bg-white p-4"
+                      />
+                      <p className="mt-3 text-sm text-[#8a8f85]">
+                        Запись открыта с {formatDateLabel(bookingWindow.startDate)} по{" "}
+                        {formatDateLabel(bookingWindow.endDate)} — выберите будний день.
+                      </p>
+                    </>
+                  )}
+                </div>
+
+                <div>
                   <SlotsPanel
                     state={slotsState}
                     windowTimeZone={bookingWindow?.timeZone ?? null}
-                    onSelectSlot={(slot) => {
-                      setSlotTakenNotice(null)
-                      setSelectedSlot(slot)
-                    }}
-                    onRetry={() => {
-                      if (selectedType !== null && selectedDate !== null) {
-                        void loadSlots(selectedType.id, formatPlainDate(selectedDate))
-                      }
-                    }}
+                    onSelectSlot={handleSelectSlot}
+                    onRetry={handleRetrySlots}
                   />
-                )}
+                </div>
               </div>
-            </div>
+            )}
           </section>
-        )}
+        ) : route.kind === "form" ? (
+          <section aria-label="Форма бронирования" className="mt-10">
+            {staleWindowNotice !== null && (
+              <p
+                role="status"
+                className="mb-4 rounded-xl border border-[#e7e5df] bg-white px-4 py-3 text-sm text-[#4c5149]"
+              >
+                {staleWindowNotice}
+              </p>
+            )}
+            {selectedType === null ? (
+              catalogState === "error" ? (
+                <LoadErrorCard
+                  title="Не удалось загрузить типы встреч"
+                  onRetry={() => void loadMeetingTypes()}
+                />
+              ) : (
+                <CatalogSkeleton />
+              )
+            ) : windowState === "error" ? (
+              <LoadErrorCard
+                title="Не удалось загрузить календарь"
+                onRetry={() => void loadWindow()}
+              />
+            ) : selectedDate !== null && selectedSlot !== null ? (
+              <BookingSummary
+                meetingType={selectedType}
+                slot={selectedSlot}
+                day={selectedDate}
+                timeZone={slotsTimeZone(slotsState) ?? bookingWindow?.timeZone ?? null}
+                onBack={() =>
+                  navigate(schedulePath(selectedType.id, formatPlainDate(selectedDate)))
+                }
+                onSlotTaken={handleSlotTaken}
+                onTypeRemoved={returnToCatalogWithTypeRemoved}
+                onBooked={handleBooked}
+                guestName={guestName}
+                guestEmail={guestEmail}
+                onGuestNameChange={setGuestName}
+                onGuestEmailChange={setGuestEmail}
+              />
+            ) : (
+              <SlotsPanel
+                state={slotsState.kind === "idle" ? { kind: "loading" } : slotsState}
+                windowTimeZone={bookingWindow?.timeZone ?? null}
+                onSelectSlot={handleSelectSlot}
+                onRetry={handleRetrySlots}
+              />
+            )}
+          </section>
+        ) : null}
       </div>
     </main>
   )
