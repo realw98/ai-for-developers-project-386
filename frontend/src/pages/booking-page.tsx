@@ -1,14 +1,20 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
-import { Link } from "react-router"
+import { Link, useNavigate } from "react-router"
 import { format } from "date-fns"
 import { ru } from "date-fns/locale"
-import { Loader2Icon } from "lucide-react"
+import { CircleCheckIcon, Loader2Icon } from "lucide-react"
 import { ru as ruCalendarLocale } from "react-day-picker/locale"
 
+import { BookingForm } from "@/components/booking-form"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import { toast } from "@/components/ui/toast"
-import type { AvailableSlot, BookingWindow, PublicMeetingType } from "@/generated/types.gen"
+import type {
+  AvailableSlot,
+  BookingConfirmation,
+  BookingWindow,
+  PublicMeetingType,
+} from "@/generated/types.gen"
 import { getBookingWindow, getMeetingTypeAvailability, listPublicMeetingTypes } from "@/lib/api"
 import { formatPlainDate, formatSlotTime, parsePlainDate } from "@/lib/plain-date"
 
@@ -24,8 +30,10 @@ type SlotsState =
 
 const STALE_WINDOW_MESSAGE = "Окно записи изменилось. Выберите дату заново."
 const TYPE_REMOVED_MESSAGE = "Этот тип встречи больше не доступен. Выберите другой."
+const SLOT_TAKEN_MESSAGE = "Это время уже заняли. Выберите другое время."
 
 export function BookingPage() {
+  const navigate = useNavigate()
   const [meetingTypes, setMeetingTypes] = useState<PublicMeetingType[]>([])
   const [catalogState, setCatalogState] = useState<CatalogState>("loading")
   const [selectedType, setSelectedType] = useState<PublicMeetingType | null>(null)
@@ -35,6 +43,10 @@ export function BookingPage() {
   const [slotsState, setSlotsState] = useState<SlotsState>({ kind: "idle" })
   const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(null)
   const [staleWindowNotice, setStaleWindowNotice] = useState<string | null>(null)
+  const [slotTakenNotice, setSlotTakenNotice] = useState<string | null>(null)
+  const [guestName, setGuestName] = useState("")
+  const [guestEmail, setGuestEmail] = useState("")
+  const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null)
   const availabilityRequestSeq = useRef(0)
 
   const loadMeetingTypes = useCallback(async () => {
@@ -80,7 +92,15 @@ export function BookingPage() {
     setSelectedSlot(null)
     setSlotsState({ kind: "idle" })
     setStaleWindowNotice(null)
+    setSlotTakenNotice(null)
   }, [])
+
+  const returnToCatalogWithTypeRemoved = useCallback(() => {
+    toast.add({ title: TYPE_REMOVED_MESSAGE, type: "info" })
+    setSelectedType(null)
+    resetSchedulingState()
+    void loadMeetingTypes()
+  }, [loadMeetingTypes, resetSchedulingState])
 
   const loadSlots = useCallback(
     async (typeId: number, dateValue: string) => {
@@ -106,10 +126,7 @@ export function BookingPage() {
       }
 
       if (error?.code === "MEETING_TYPE_NOT_FOUND") {
-        toast.add({ title: TYPE_REMOVED_MESSAGE, type: "info" })
-        setSelectedType(null)
-        resetSchedulingState()
-        void loadMeetingTypes()
+        returnToCatalogWithTypeRemoved()
         return
       }
 
@@ -122,7 +139,7 @@ export function BookingPage() {
 
       setSlotsState({ kind: "error" })
     },
-    [loadMeetingTypes, loadWindow, resetSchedulingState],
+    [loadWindow, resetSchedulingState, returnToCatalogWithTypeRemoved],
   )
 
   const handleSelectType = (meetingType: PublicMeetingType) => {
@@ -143,7 +160,47 @@ export function BookingPage() {
     setSelectedDate(day)
     setSelectedSlot(null)
     setStaleWindowNotice(null)
+    setSlotTakenNotice(null)
     void loadSlots(selectedType.id, formatPlainDate(day))
+  }
+
+  const handleSlotTaken = () => {
+    setSlotTakenNotice(SLOT_TAKEN_MESSAGE)
+    setSelectedSlot(null)
+    if (selectedType !== null && selectedDate !== null) {
+      void loadSlots(selectedType.id, formatPlainDate(selectedDate))
+    }
+  }
+
+  const handleBooked = (booked: BookingConfirmation) => {
+    setConfirmation(booked)
+  }
+
+  if (confirmation !== null) {
+    return (
+      <main className="min-h-screen w-full bg-[#f7f6f2] px-6 py-12 text-[#20251f] sm:px-10 lg:px-16">
+        <div className="mx-auto w-full max-w-5xl">
+          <Link
+            className="text-sm font-medium text-[#666a62] transition-colors hover:text-[#30352e]"
+            to="/"
+          >
+            <span aria-hidden="true">←</span> На главную
+          </Link>
+
+          <p className="mt-6 text-xs font-semibold tracking-[0.2em] text-[#687362] uppercase sm:text-sm">
+            Запись на встречу
+          </p>
+          <h1 className="mt-4 text-4xl leading-tight font-semibold tracking-[-0.04em] sm:text-5xl">
+            Встреча забронирована
+          </h1>
+
+          <ConfirmationCard
+            confirmation={confirmation}
+            onGoHome={() => navigate("/", { state: { bookingSuccess: true } })}
+          />
+        </div>
+      </main>
+    )
   }
 
   return (
@@ -251,6 +308,14 @@ export function BookingPage() {
               </div>
 
               <div>
+                {slotTakenNotice !== null && selectedSlot === null && (
+                  <p
+                    role="status"
+                    className="mb-4 rounded-xl border border-[#e7e5df] bg-white px-4 py-3 text-sm text-[#4c5149]"
+                  >
+                    {slotTakenNotice}
+                  </p>
+                )}
                 {selectedSlot !== null && selectedType !== null && selectedDate !== null ? (
                   <BookingSummary
                     meetingType={selectedType}
@@ -258,12 +323,22 @@ export function BookingPage() {
                     day={selectedDate}
                     timeZone={slotsTimeZone(slotsState) ?? bookingWindow?.timeZone ?? null}
                     onBack={() => setSelectedSlot(null)}
+                    onSlotTaken={handleSlotTaken}
+                    onTypeRemoved={returnToCatalogWithTypeRemoved}
+                    onBooked={handleBooked}
+                    guestName={guestName}
+                    guestEmail={guestEmail}
+                    onGuestNameChange={setGuestName}
+                    onGuestEmailChange={setGuestEmail}
                   />
                 ) : (
                   <SlotsPanel
                     state={slotsState}
                     windowTimeZone={bookingWindow?.timeZone ?? null}
-                    onSelectSlot={setSelectedSlot}
+                    onSelectSlot={(slot) => {
+                      setSlotTakenNotice(null)
+                      setSelectedSlot(slot)
+                    }}
                     onRetry={() => {
                       if (selectedType !== null && selectedDate !== null) {
                         void loadSlots(selectedType.id, formatPlainDate(selectedDate))
@@ -471,12 +546,26 @@ function BookingSummary({
   day,
   timeZone,
   onBack,
+  guestName,
+  guestEmail,
+  onGuestNameChange,
+  onGuestEmailChange,
+  onBooked,
+  onSlotTaken,
+  onTypeRemoved,
 }: {
   meetingType: PublicMeetingType
   slot: AvailableSlot
   day: Date
   timeZone: string | null
   onBack: () => void
+  guestName: string
+  guestEmail: string
+  onGuestNameChange: (value: string) => void
+  onGuestEmailChange: (value: string) => void
+  onBooked: (confirmation: BookingConfirmation) => void
+  onSlotTaken: () => void
+  onTypeRemoved: () => void
 }) {
   return (
     <section
@@ -513,8 +602,71 @@ function BookingSummary({
         </div>
       </dl>
 
-      <Button variant="outline" className="mt-6" onClick={onBack}>
+      <BookingForm
+        meetingType={meetingType}
+        slot={slot}
+        guestName={guestName}
+        guestEmail={guestEmail}
+        onGuestNameChange={onGuestNameChange}
+        onGuestEmailChange={onGuestEmailChange}
+        onBooked={onBooked}
+        onSlotTaken={onSlotTaken}
+        onTypeRemoved={onTypeRemoved}
+      />
+
+      <Button variant="outline" className="mt-5" onClick={onBack}>
         ← Выбрать другое время
+      </Button>
+    </section>
+  )
+}
+
+function ConfirmationCard({
+  confirmation,
+  onGoHome,
+}: {
+  confirmation: BookingConfirmation
+  onGoHome: () => void
+}) {
+  const day = parsePlainDate(confirmation.start.slice(0, 10))
+
+  return (
+    <section
+      aria-labelledby="booking-confirmation"
+      className="mt-10 rounded-2xl border border-[#d6d8d1] bg-white p-8"
+    >
+      <div className="flex items-center gap-3">
+        <CircleCheckIcon className="size-6 text-[#4c8c4a]" aria-hidden="true" />
+        <p className="text-sm text-[#666a62]">Мы сохранили вашу запись. До встречи!</p>
+      </div>
+
+      <h2 id="booking-confirmation" className="mt-5 text-xl font-semibold tracking-[-0.01em]">
+        Детали встречи
+      </h2>
+
+      <dl className="mt-5 space-y-3 text-sm">
+        <div className="flex gap-2">
+          <dt className="text-[#8a8f85]">Тип встречи</dt>
+          <dd className="font-medium">{confirmation.meetingTypeName}</dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="text-[#8a8f85]">Дата</dt>
+          <dd className="font-medium">{format(day, "d MMMM, EEEE", { locale: ru })}</dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="text-[#8a8f85]">Время</dt>
+          <dd className="font-medium">
+            {formatSlotTime(confirmation.start)}–{formatSlotTime(confirmation.end)}
+          </dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="text-[#8a8f85]">Часовой пояс</dt>
+          <dd className="font-medium">{confirmation.timeZone}</dd>
+        </div>
+      </dl>
+
+      <Button className="mt-8" onClick={onGoHome}>
+        На главную
       </Button>
     </section>
   )
