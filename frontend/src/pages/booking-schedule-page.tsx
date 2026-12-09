@@ -24,6 +24,7 @@ import {
 } from "@/pages/booking-page-shared"
 import {
   formatDateLabel,
+  formPath,
   isValidPlainDate,
   parseMeetingTypeId,
   STALE_WINDOW_MESSAGE,
@@ -67,7 +68,10 @@ export function BookingSchedulePage() {
   )
   useEffect(() => {
     if (meetingTypeId === null) {
-      navigate("/booking", { replace: true })
+      navigate("/booking", {
+        replace: true,
+        state: { bookingNotice: TYPE_REMOVED_MESSAGE },
+      })
     }
   }, [meetingTypeId, navigate])
 
@@ -162,7 +166,7 @@ export function BookingSchedulePage() {
     if (meetingTypeId === null) {
       return
     }
-    navigate(`/booking/${meetingTypeId}/form?start=${encodeURIComponent(slot.start)}`)
+    navigate(formPath(meetingTypeId, slot.start))
   }
 
   const handleRetryAvailability = () => {

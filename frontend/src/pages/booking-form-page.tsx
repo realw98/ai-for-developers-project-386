@@ -1,12 +1,10 @@
 import { useCallback, useEffect } from "react"
-import { format } from "date-fns"
-import { ru } from "date-fns/locale"
 import { useNavigate, useParams, useSearchParams } from "react-router"
 import { toast } from "@/components/ui/toast"
 import { BookingForm } from "@/components/booking-form"
 import { Button } from "@/components/ui/button"
 import type { AvailableSlot, BookingConfirmation, PublicMeetingType } from "@/generated/types.gen"
-import { formatSlotTime, parsePlainDate } from "@/lib/plain-date"
+import { formatSlotTime } from "@/lib/plain-date"
 import { BookingPageShell, BookingFormSkeleton, LoadErrorCard } from "@/pages/booking-page-shared"
 import { useBookingFlow } from "@/pages/booking-flow-context"
 import {
@@ -15,6 +13,7 @@ import {
   usePublicMeetingTypes,
 } from "@/pages/booking-route-data"
 import {
+  formatBookingDate,
   INVALID_SLOT_MESSAGE,
   isValidPlainDate,
   isValidSlotStart,
@@ -61,7 +60,10 @@ export function BookingFormPage() {
 
   useEffect(() => {
     if (meetingTypeId === null) {
-      navigate("/booking", { replace: true })
+      navigate("/booking", {
+        replace: true,
+        state: { bookingNotice: TYPE_REMOVED_MESSAGE },
+      })
     }
   }, [meetingTypeId, navigate])
 
@@ -238,7 +240,7 @@ export function BookingFormPage() {
       <BookingSummary
         meetingType={meetingType}
         slot={slot}
-        day={parsePlainDate(validDate)}
+        date={validDate}
         timeZone={availabilityState.availability.timeZone}
         onBack={() => navigate(schedulePath(meetingType.id, validDate))}
         onSlotTaken={handleSlotTaken}
@@ -256,7 +258,7 @@ export function BookingFormPage() {
 function BookingSummary({
   meetingType,
   slot,
-  day,
+  date,
   timeZone,
   onBack,
   guestName,
@@ -269,7 +271,7 @@ function BookingSummary({
 }: {
   meetingType: PublicMeetingType
   slot: AvailableSlot
-  day: Date
+  date: string
   timeZone: string | null
   onBack: () => void
   guestName: string
@@ -301,7 +303,7 @@ function BookingSummary({
         </div>
         <div className="flex gap-2">
           <dt className="text-[#8a8f85]">Дата</dt>
-          <dd className="font-medium">{format(day, "d MMMM, EEEE", { locale: ru })}</dd>
+          <dd className="font-medium">{formatBookingDate(date)}</dd>
         </div>
         <div className="flex gap-2">
           <dt className="text-[#8a8f85]">Время</dt>

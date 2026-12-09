@@ -40,3 +40,7 @@ export function formPath(meetingTypeId: number, slotStart: string): string {
 export function formatDateLabel(plainDate: string): string {
   return format(parsePlainDate(plainDate), "d MMMM", { locale: ru })
 }
+
+export function formatBookingDate(plainDate: string): string {
+  return format(parsePlainDate(plainDate), "d MMMM, EEEE", { locale: ru })
+}

@@ -1,6 +1,4 @@
 import { useEffect } from "react"
-import { format } from "date-fns"
-import { ru } from "date-fns/locale"
 import { CircleCheckIcon } from "lucide-react"
 import { useNavigate } from "react-router"
 
@@ -8,7 +6,8 @@ import { Button } from "@/components/ui/button"
 import type { BookingConfirmation } from "@/generated/types.gen"
 import { BookingPageShell } from "@/pages/booking-page-shared"
 import { useBookingFlow } from "@/pages/booking-flow-context"
-import { formatSlotTime, parsePlainDate } from "@/lib/plain-date"
+import { formatSlotTime } from "@/lib/plain-date"
+import { formatBookingDate } from "@/pages/booking-route-utils"
 
 export function BookingConfirmationPage() {
   const navigate = useNavigate()
@@ -41,8 +40,6 @@ function ConfirmationCard({
   confirmation: BookingConfirmation
   onGoHome: () => void
 }) {
-  const day = parsePlainDate(confirmation.start.slice(0, 10))
-
   return (
     <section
       aria-labelledby="booking-confirmation"
@@ -64,7 +61,7 @@ function ConfirmationCard({
         </div>
         <div className="flex gap-2">
           <dt className="text-[#8a8f85]">Дата</dt>
-          <dd className="font-medium">{format(day, "d MMMM, EEEE", { locale: ru })}</dd>
+          <dd className="font-medium">{formatBookingDate(confirmation.start.slice(0, 10))}</dd>
         </div>
         <div className="flex gap-2">
           <dt className="text-[#8a8f85]">Время</dt>

@@ -1,5 +1,5 @@
 import { useCallback } from "react"
-import { Link, useNavigate } from "react-router"
+import { Link, useLocation, useNavigate } from "react-router"
 
 import { Button } from "@/components/ui/button"
 import type { PublicMeetingType } from "@/generated/types.gen"
@@ -9,6 +9,8 @@ import { schedulePath } from "@/pages/booking-route-utils"
 
 export function BookingCatalogPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const notice = (location.state as { bookingNotice?: string } | null)?.bookingNotice
   const { state, retry } = usePublicMeetingTypes()
   const handleSelect = useCallback(
     (meetingType: PublicMeetingType) => navigate(schedulePath(meetingType.id)),
@@ -21,6 +23,14 @@ export function BookingCatalogPage() {
         <h2 id="meeting-type-catalog" className="text-xl font-semibold tracking-[-0.01em]">
           Выберите тип встречи
         </h2>
+        {notice !== undefined && (
+          <p
+            role="status"
+            className="mt-4 rounded-xl border border-[#e7e5df] bg-white px-4 py-3 text-sm text-[#4c5149]"
+          >
+            {notice}
+          </p>
+        )}
 
         {state.kind === "loading" && <CatalogSkeleton />}
 

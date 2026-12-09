@@ -223,6 +223,20 @@ describe("guest booking routes", () => {
     expect(await screen.findByRole("heading", { name: "Выберите тип встречи" })).toBeInTheDocument()
   })
 
+  it.each([
+    "/booking/not-a-number/schedule",
+    "/booking/0/form?start=2026-06-11T09%3A30%3A00%2B07%3A00",
+  ])("returns an invalid meeting type ID to the catalog with a notice: %s", async (entry) => {
+    stubBookingApi()
+    renderApp(entry)
+
+    expect(
+      await screen.findByText("Этот тип встречи больше не доступен. Выберите другой."),
+    ).toBeInTheDocument()
+    await waitFor(() => expect(currentUrl().pathname).toBe("/booking"))
+    expect(await screen.findByRole("heading", { name: "Выберите тип встречи" })).toBeInTheDocument()
+  })
+
   it("restores the selected slot from a direct form URL", async () => {
     stubBookingApi()
     renderApp("/booking/1/form?start=2026-06-11T09%3A30%3A00%2B07%3A00")
