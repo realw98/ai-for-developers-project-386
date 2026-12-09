@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0](https://github.com/realw98/ai-for-developers-project-386/compare/v0.3.0...v0.4.0) (2026-12-09)
+
+
+### Features
+
+* add routed guest booking selection ([#46](https://github.com/realw98/ai-for-developers-project-386/issues/46)) ([63176be](https://github.com/realw98/ai-for-developers-project-386/commit/63176be29a3aceb67ef1e4f5ecd7a2b3b83e5c6f))
+* split guest booking into routes ([#32](https://github.com/realw98/ai-for-developers-project-386/issues/32)) ([2ea995b](https://github.com/realw98/ai-for-developers-project-386/commit/2ea995b54d05baca71bda27dd7f63ebce82516b4))
+
+
+### Bug Fixes
+
+* show toast on booking conflicts ([#48](https://github.com/realw98/ai-for-developers-project-386/issues/48)) ([3ddd1b2](https://github.com/realw98/ai-for-developers-project-386/commit/3ddd1b29dc75f9d51dc511635657a2818e38645c))
+
 ## [0.3.0](https://github.com/realw98/ai-for-developers-project-386/compare/v0.2.0...v0.3.0) (2026-12-09)
 
 
