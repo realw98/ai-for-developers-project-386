@@ -7,11 +7,8 @@ import type { AvailableSlot, BookingConfirmation, PublicMeetingType } from "@/ge
 import { formatSlotTime } from "@/lib/plain-date"
 import { BookingPageShell, BookingFormSkeleton, LoadErrorCard } from "@/pages/booking-page-shared"
 import { useBookingFlow } from "@/pages/booking-flow-context"
-import {
-  useBookingWindow,
-  useMeetingTypeAvailability,
-  usePublicMeetingTypes,
-} from "@/pages/booking-route-data"
+import { useBookingWindow, useMeetingTypeAvailability } from "@/pages/booking-route-data"
+import { useBookingTypeRoute } from "@/pages/booking-type-route"
 import {
   formatBookingDate,
   INVALID_SLOT_MESSAGE,
@@ -33,11 +30,7 @@ export function BookingFormPage() {
   const dateValue = validStart?.slice(0, 10) ?? null
   const navigate = useNavigate()
   const { guestName, guestEmail, setGuestName, setGuestEmail, setConfirmation } = useBookingFlow()
-  const { state: typesState, retry: retryTypes } = usePublicMeetingTypes(meetingTypeId !== null)
-  const meetingType =
-    typesState.kind === "ready"
-      ? typesState.meetingTypes.find((type) => type.id === meetingTypeId)
-      : undefined
+  const { state: typesState, retry: retryTypes, meetingType } = useBookingTypeRoute(meetingTypeId)
   const { state: windowState, retry: retryWindow } = useBookingWindow(
     meetingType !== undefined && validStart !== null,
   )
@@ -57,22 +50,6 @@ export function BookingFormPage() {
           (availableSlot) => availableSlot.start === requestedStart,
         )
       : undefined
-
-  useEffect(() => {
-    if (meetingTypeId === null) {
-      navigate("/booking", {
-        replace: true,
-        state: { bookingNotice: TYPE_REMOVED_MESSAGE },
-      })
-    }
-  }, [meetingTypeId, navigate])
-
-  useEffect(() => {
-    if (typesState.kind === "ready" && meetingTypeId !== null && meetingType === undefined) {
-      toast.add({ title: TYPE_REMOVED_MESSAGE, type: "info" })
-      navigate("/booking", { replace: true })
-    }
-  }, [meetingType, meetingTypeId, navigate, typesState.kind])
 
   const returnToSchedule = useCallback(
     (date: string | null, message: string) => {
@@ -156,6 +133,9 @@ export function BookingFormPage() {
   }
 
   if (meetingTypeId === null) {
+    return null
+  }
+  if (typesState.kind === "ready" && meetingType === undefined) {
     return null
   }
 

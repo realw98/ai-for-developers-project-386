@@ -11,9 +11,9 @@ import { formatPlainDate, parsePlainDate, formatSlotTime } from "@/lib/plain-dat
 import {
   useBookingWindow,
   useMeetingTypeAvailability,
-  usePublicMeetingTypes,
   type AvailabilityState,
 } from "@/pages/booking-route-data"
+import { useBookingTypeRoute } from "@/pages/booking-type-route"
 import {
   BookingPageShell,
   CalendarSkeleton,
@@ -47,11 +47,7 @@ export function BookingSchedulePage() {
   const unavailableDate = routeNotice?.unavailableDate ?? null
   const handledAvailabilityError = useRef<string | null>(null)
 
-  const { state: typesState, retry: retryTypes } = usePublicMeetingTypes(meetingTypeId !== null)
-  const meetingType =
-    typesState.kind === "ready"
-      ? typesState.meetingTypes.find((type) => type.id === meetingTypeId)
-      : undefined
+  const { state: typesState, retry: retryTypes, meetingType } = useBookingTypeRoute(meetingTypeId)
   const { state: windowState, retry: retryWindow } = useBookingWindow(meetingType !== undefined)
   const dateValue = searchParams.get("date")
   const validDate =
@@ -66,22 +62,6 @@ export function BookingSchedulePage() {
     meetingType?.id ?? null,
     validDate,
   )
-  useEffect(() => {
-    if (meetingTypeId === null) {
-      navigate("/booking", {
-        replace: true,
-        state: { bookingNotice: TYPE_REMOVED_MESSAGE },
-      })
-    }
-  }, [meetingTypeId, navigate])
-
-  useEffect(() => {
-    if (typesState.kind === "ready" && meetingTypeId !== null && meetingType === undefined) {
-      toast.add({ title: TYPE_REMOVED_MESSAGE, type: "info" })
-      navigate("/booking", { replace: true })
-    }
-  }, [meetingType, meetingTypeId, navigate, typesState.kind])
-
   useEffect(() => {
     if (windowState.kind !== "ready" || dateValue === null || dateValue === unavailableDate) {
       return
@@ -177,6 +157,9 @@ export function BookingSchedulePage() {
   }
 
   if (meetingTypeId === null) {
+    return null
+  }
+  if (typesState.kind === "ready" && meetingType === undefined) {
     return null
   }
 
