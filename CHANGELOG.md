@@ -1,0 +1,21 @@
+# Changelog
+
+## 0.1.0 (2026-12-09)
+
+
+### Features
+
+* add availability contract ([#18](https://github.com/realw98/ai-for-developers-project-386/issues/18)) ([b0f9c10](https://github.com/realw98/ai-for-developers-project-386/commit/b0f9c103e6a3ba19c06bc416a48a0acc56603084))
+* add booking landing page ([4e9e5fd](https://github.com/realw98/ai-for-developers-project-386/commit/4e9e5fd88f66945d79a09bd1b489b279e9dcf099))
+* add owner bookings API contract ([#20](https://github.com/realw98/ai-for-developers-project-386/issues/20)) ([7ea3795](https://github.com/realw98/ai-for-developers-project-386/commit/7ea3795a72e67f3f04ed59ca7eb639492d15887e))
+* addded quality-gates ([ab56b67](https://github.com/realw98/ai-for-developers-project-386/commit/ab56b6750373e74cf6dbd150a18ee9f53b208bf0))
+* define booking API contract ([#19](https://github.com/realw98/ai-for-developers-project-386/issues/19)) ([158a972](https://github.com/realw98/ai-for-developers-project-386/commit/158a972a5506d940819bd9d868e3f30b461d89ea))
+* define meeting type API and add Playwright E2E ([#16](https://github.com/realw98/ai-for-developers-project-386/issues/16)) ([816d840](https://github.com/realw98/ai-for-developers-project-386/commit/816d840cbde78cff538dff9adc03bf30891140a8))
+* owner can create and view meeting types ([#33](https://github.com/realw98/ai-for-developers-project-386/issues/33)) ([#39](https://github.com/realw98/ai-for-developers-project-386/issues/39)) ([eddc23e](https://github.com/realw98/ai-for-developers-project-386/commit/eddc23eedbe7ef79e6df28a60664a833ba336ae5))
+
+
+### Bug Fixes
+
+* alembic db path fix ([93f0bc8](https://github.com/realw98/ai-for-developers-project-386/commit/93f0bc84c807531798405271e7f5a7fd9c806e63))
+* boilerpalte fixes, test and lint ([83fd543](https://github.com/realw98/ai-for-developers-project-386/commit/83fd54303ccb80a80a927f872be82a77e3be5cc2))
+* make backend model generation deterministic ([fdcef49](https://github.com/realw98/ai-for-developers-project-386/commit/fdcef495be496d23aae1dd0b86ef2ff5e7d95349))
