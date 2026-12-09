@@ -115,10 +115,48 @@ model MeetingTypeNotFoundError {
   message: string;
 }
 
+model BookingWindow {
+  /** IANA timezone identifier used by the owner's calendar. */
+  timeZone: string;
+
+  /** Tomorrow in the owner's timezone. */
+  startDate: plainDate;
+
+  /** The date 14 calendar days after today, inclusive, in the owner's timezone. */
+  endDate: plainDate;
+
+  /** Monday through Friday in the booking window, regardless of slot availability. */
+  selectableDates: plainDate[];
+}
+
+model AvailableSlot {
+  /** RFC 3339 timestamp with the owner's local UTC offset. */
+  start: offsetDateTime;
+
+  /** RFC 3339 timestamp with the owner's local UTC offset. */
+  end: offsetDateTime;
+}
+
+model MeetingTypeAvailability {
+  /** Calendar date in the owner's timezone. */
+  date: plainDate;
+
+  /** IANA timezone identifier used by the owner's calendar. */
+  timeZone: string;
+
+  /** Sorted by start time; empty when no slots are available on this date. */
+  slots: AvailableSlot[];
+}
+
 @route("/health")
 @summary("Health check")
 @get
 op health(): HealthResponse;
+
+@route("/booking-window")
+@summary("Get the booking window and selectable weekdays")
+@get
+op getBookingWindow(): BookingWindow;
 
 @route("/meeting-types")
 @summary("List active meeting types alphabetically for guests")
@@ -160,6 +198,28 @@ op createMeetingType(@body request: CreateMeetingTypeRequest):
 op removeMeetingType(@path @minValue(1) id: int32):
   | {
       @statusCode statusCode: 204;
+    }
+  | {
+      @statusCode statusCode: 404;
+      @body error: MeetingTypeNotFoundError;
+    };
+
+/** Slots exclude overlaps with existing meetings of any type. */
+@route("/meeting-types/{id}/availability")
+@summary("List available slots for a selected date")
+@get
+op getMeetingTypeAvailability(
+  @path @minValue(1) id: int32,
+  /** Date in the owner's timezone; it must fall inside the booking window. */
+  @query date: plainDate,
+):
+  | {
+      @statusCode statusCode: 200;
+      @body availability: MeetingTypeAvailability;
+    }
+  | {
+      @statusCode statusCode: 400;
+      @body error: MeetingTypeValidationError;
     }
   | {
       @statusCode statusCode: 404;

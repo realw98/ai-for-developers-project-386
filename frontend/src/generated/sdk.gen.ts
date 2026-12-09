@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateMeetingTypeData, CreateMeetingTypeErrors, CreateMeetingTypeResponses, HealthData, HealthResponses, ListOwnerMeetingTypesData, ListOwnerMeetingTypesResponses, ListPublicMeetingTypesData, ListPublicMeetingTypesResponses, RemoveMeetingTypeData, RemoveMeetingTypeErrors, RemoveMeetingTypeResponses } from './types.gen';
+import type { CreateMeetingTypeData, CreateMeetingTypeErrors, CreateMeetingTypeResponses, GetBookingWindowData, GetBookingWindowResponses, GetMeetingTypeAvailabilityData, GetMeetingTypeAvailabilityErrors, GetMeetingTypeAvailabilityResponses, HealthData, HealthResponses, ListOwnerMeetingTypesData, ListOwnerMeetingTypesResponses, ListPublicMeetingTypesData, ListPublicMeetingTypesResponses, RemoveMeetingTypeData, RemoveMeetingTypeErrors, RemoveMeetingTypeResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
   /**
@@ -19,6 +19,11 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 };
 
 /**
+ * Get the booking window and selectable weekdays
+ */
+export const getBookingWindow = <ThrowOnError extends boolean = false>(options?: Options<GetBookingWindowData, ThrowOnError>): RequestResult<GetBookingWindowResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetBookingWindowResponses, unknown, ThrowOnError>({ url: '/booking-window', ...options });
+
+/**
  * Health check
  */
 export const health = <ThrowOnError extends boolean = false>(options?: Options<HealthData, ThrowOnError>): RequestResult<HealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HealthResponses, unknown, ThrowOnError>({ url: '/health', ...options });
@@ -27,6 +32,13 @@ export const health = <ThrowOnError extends boolean = false>(options?: Options<H
  * List active meeting types alphabetically for guests
  */
 export const listPublicMeetingTypes = <ThrowOnError extends boolean = false>(options?: Options<ListPublicMeetingTypesData, ThrowOnError>): RequestResult<ListPublicMeetingTypesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListPublicMeetingTypesResponses, unknown, ThrowOnError>({ url: '/meeting-types', ...options });
+
+/**
+ * List available slots for a selected date
+ *
+ * Slots exclude overlaps with existing meetings of any type.
+ */
+export const getMeetingTypeAvailability = <ThrowOnError extends boolean = false>(options: Options<GetMeetingTypeAvailabilityData, ThrowOnError>): RequestResult<GetMeetingTypeAvailabilityResponses, GetMeetingTypeAvailabilityErrors, ThrowOnError> => (options.client ?? client).get<GetMeetingTypeAvailabilityResponses, GetMeetingTypeAvailabilityErrors, ThrowOnError>({ url: '/meeting-types/{id}/availability', ...options });
 
 /**
  * List all active and removed meeting types for the owner, newest first

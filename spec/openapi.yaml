@@ -4,6 +4,18 @@ info:
   version: 0.0.0
 tags: []
 paths:
+  /booking-window:
+    get:
+      operationId: getBookingWindow
+      summary: Get the booking window and selectable weekdays
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingWindow'
   /health:
     get:
       operationId: health
@@ -30,6 +42,46 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/PublicMeetingType'
+  /meeting-types/{id}/availability:
+    get:
+      operationId: getMeetingTypeAvailability
+      summary: List available slots for a selected date
+      description: Slots exclude overlaps with existing meetings of any type.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+        - name: date
+          in: query
+          required: true
+          description: Date in the owner's timezone; it must fall inside the booking window.
+          schema:
+            type: string
+            format: date
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingTypeAvailability'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingTypeValidationError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingTypeNotFoundError'
   /owner/meeting-types:
     get:
       operationId: listOwnerMeetingTypes
@@ -97,6 +149,45 @@ paths:
                 $ref: '#/components/schemas/MeetingTypeNotFoundError'
 components:
   schemas:
+    AvailableSlot:
+      type: object
+      required:
+        - start
+        - end
+      properties:
+        start:
+          type: string
+          format: date-time
+          description: RFC 3339 timestamp with the owner's local UTC offset.
+        end:
+          type: string
+          format: date-time
+          description: RFC 3339 timestamp with the owner's local UTC offset.
+    BookingWindow:
+      type: object
+      required:
+        - timeZone
+        - startDate
+        - endDate
+        - selectableDates
+      properties:
+        timeZone:
+          type: string
+          description: IANA timezone identifier used by the owner's calendar.
+        startDate:
+          type: string
+          format: date
+          description: Tomorrow in the owner's timezone.
+        endDate:
+          type: string
+          format: date
+          description: The date 14 calendar days after today, inclusive, in the owner's timezone.
+        selectableDates:
+          type: array
+          items:
+            type: string
+            format: date
+          description: Monday through Friday in the booking window, regardless of slot availability.
     CreateMeetingTypeRequest:
       type: object
       required:
@@ -169,6 +260,25 @@ components:
         - 210
         - 225
         - 240
+    MeetingTypeAvailability:
+      type: object
+      required:
+        - date
+        - timeZone
+        - slots
+      properties:
+        date:
+          type: string
+          format: date
+          description: Calendar date in the owner's timezone.
+        timeZone:
+          type: string
+          description: IANA timezone identifier used by the owner's calendar.
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/AvailableSlot'
+          description: Sorted by start time; empty when no slots are available on this date.
     MeetingTypeNotFoundError:
       type: object
       required:

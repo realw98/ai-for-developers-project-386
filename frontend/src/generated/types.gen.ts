@@ -4,6 +4,36 @@ export type ClientOptions = {
   baseUrl: `${string}://${string}/api` | (string & {});
 };
 
+export type AvailableSlot = {
+  /**
+   * RFC 3339 timestamp with the owner's local UTC offset.
+   */
+  start: string;
+  /**
+   * RFC 3339 timestamp with the owner's local UTC offset.
+   */
+  end: string;
+};
+
+export type BookingWindow = {
+  /**
+   * IANA timezone identifier used by the owner's calendar.
+   */
+  timeZone: string;
+  /**
+   * Tomorrow in the owner's timezone.
+   */
+  startDate: string;
+  /**
+   * The date 14 calendar days after today, inclusive, in the owner's timezone.
+   */
+  endDate: string;
+  /**
+   * Monday through Friday in the booking window, regardless of slot availability.
+   */
+  selectableDates: Array<string>;
+};
+
 export type CreateMeetingTypeRequest = {
   /**
    * Input is trimmed before validation.
@@ -35,6 +65,21 @@ export type HealthResponse = {
 };
 
 export type MeetingDurationMinutes = 15 | 30 | 45 | 60 | 75 | 90 | 105 | 120 | 135 | 150 | 165 | 180 | 195 | 210 | 225 | 240;
+
+export type MeetingTypeAvailability = {
+  /**
+   * Calendar date in the owner's timezone.
+   */
+  date: string;
+  /**
+   * IANA timezone identifier used by the owner's calendar.
+   */
+  timeZone: string;
+  /**
+   * Sorted by start time; empty when no slots are available on this date.
+   */
+  slots: Array<AvailableSlot>;
+};
 
 export type MeetingTypeNotFoundError = {
   code: 'MEETING_TYPE_NOT_FOUND';
@@ -76,6 +121,22 @@ export type PublicMeetingType = {
   durationMinutes: MeetingDurationMinutes;
 };
 
+export type GetBookingWindowData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/booking-window';
+};
+
+export type GetBookingWindowResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: BookingWindow;
+};
+
+export type GetBookingWindowResponse = GetBookingWindowResponses[keyof GetBookingWindowResponses];
+
 export type HealthData = {
   body?: never;
   path?: never;
@@ -107,6 +168,42 @@ export type ListPublicMeetingTypesResponses = {
 };
 
 export type ListPublicMeetingTypesResponse = ListPublicMeetingTypesResponses[keyof ListPublicMeetingTypesResponses];
+
+export type GetMeetingTypeAvailabilityData = {
+  body?: never;
+  path: {
+    id: number;
+  };
+  query: {
+    /**
+     * Date in the owner's timezone; it must fall inside the booking window.
+     */
+    date: string;
+  };
+  url: '/meeting-types/{id}/availability';
+};
+
+export type GetMeetingTypeAvailabilityErrors = {
+  /**
+   * The server could not understand the request due to invalid syntax.
+   */
+  400: MeetingTypeValidationError;
+  /**
+   * The server cannot find the requested resource.
+   */
+  404: MeetingTypeNotFoundError;
+};
+
+export type GetMeetingTypeAvailabilityError = GetMeetingTypeAvailabilityErrors[keyof GetMeetingTypeAvailabilityErrors];
+
+export type GetMeetingTypeAvailabilityResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: MeetingTypeAvailability;
+};
+
+export type GetMeetingTypeAvailabilityResponse = GetMeetingTypeAvailabilityResponses[keyof GetMeetingTypeAvailabilityResponses];
 
 export type ListOwnerMeetingTypesData = {
   body?: never;

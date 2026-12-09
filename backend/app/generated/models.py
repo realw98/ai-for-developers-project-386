@@ -3,9 +3,36 @@
 
 from __future__ import annotations
 
+from datetime import date as date_aliased
 from enum import Enum
 
-from pydantic import BaseModel, Field, conint, constr
+from pydantic import AwareDatetime, BaseModel, Field, conint, constr
+
+
+class AvailableSlot(BaseModel):
+    start: AwareDatetime = Field(
+        ..., description="RFC 3339 timestamp with the owner's local UTC offset."
+    )
+    end: AwareDatetime = Field(
+        ..., description="RFC 3339 timestamp with the owner's local UTC offset."
+    )
+
+
+class BookingWindow(BaseModel):
+    timeZone: str = Field(
+        ..., description="IANA timezone identifier used by the owner's calendar."
+    )
+    startDate: date_aliased = Field(
+        ..., description="Tomorrow in the owner's timezone."
+    )
+    endDate: date_aliased = Field(
+        ...,
+        description="The date 14 calendar days after today, inclusive, in the owner's timezone.",
+    )
+    selectableDates: list[date_aliased] = Field(
+        ...,
+        description='Monday through Friday in the booking window, regardless of slot availability.',
+    )
 
 
 class Code(Enum):
@@ -47,6 +74,19 @@ class MeetingDurationMinutes(Enum):
     number_210 = 210
     number_225 = 225
     number_240 = 240
+
+
+class MeetingTypeAvailability(BaseModel):
+    date: date_aliased = Field(
+        ..., description="Calendar date in the owner's timezone."
+    )
+    timeZone: str = Field(
+        ..., description="IANA timezone identifier used by the owner's calendar."
+    )
+    slots: list[AvailableSlot] = Field(
+        ...,
+        description='Sorted by start time; empty when no slots are available on this date.',
+    )
 
 
 class Code1(Enum):
