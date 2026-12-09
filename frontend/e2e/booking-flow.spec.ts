@@ -187,6 +187,8 @@ test("a conflicting booking keeps the entered data and offers another slot", asy
 
   // The guest picks the slot while it is still shown as free…
   await page.getByRole("button", { name: takenLabel }).click()
+  await expect(page.getByRole("heading", { level: 3, name: "Бронирование" })).toBeVisible()
+  await expect(page.getByLabel("Имя")).toBeVisible()
 
   // …then someone else books it before the form is submitted.
   const preBooked = await request.post(`${API_URL}/bookings`, {

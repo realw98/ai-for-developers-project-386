@@ -175,7 +175,7 @@ describe("guest booking routes", () => {
     await user.click(await screen.findByRole("button", { name: "Выбрать" }))
     expect(currentUrl().pathname).toBe("/booking/1/schedule")
 
-    await user.click(screen.getByRole("button", { name: /11 июня 2026/ }))
+    await user.click(await screen.findByRole("button", { name: /11 июня 2026/ }))
     expect(currentUrl().searchParams.get("date")).toBe("2026-06-11")
 
     await user.click(await screen.findByRole("button", { name: /09:30–10:00/ }))
