@@ -237,11 +237,9 @@ export function BookingPage() {
                       defaultMonth={parsePlainDate(bookingWindow.startDate)}
                       startMonth={parsePlainDate(bookingWindow.startDate)}
                       endMonth={parsePlainDate(bookingWindow.endDate)}
-                      disabled={[
-                        { before: parsePlainDate(bookingWindow.startDate) },
-                        { after: parsePlainDate(bookingWindow.endDate) },
-                        { dayOfWeek: [0, 6] },
-                      ]}
+                      disabled={(day) =>
+                        !bookingWindow.selectableDates.includes(formatPlainDate(day))
+                      }
                       className="rounded-2xl border border-[#d6d8d1] bg-white p-4"
                     />
                     <p className="mt-3 text-sm text-[#8a8f85]">

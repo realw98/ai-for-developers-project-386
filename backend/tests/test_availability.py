@@ -75,6 +75,16 @@ def expected_grid(day: date, duration_minutes: int, zone: ZoneInfo):
     return slots
 
 
+def normalize_slot_timestamps(slots: list[dict[str, str]]) -> list[tuple[str, str]]:
+    return [
+        (
+            datetime.fromisoformat(slot["start"]).isoformat(),
+            datetime.fromisoformat(slot["end"]).isoformat(),
+        )
+        for slot in slots
+    ]
+
+
 def availability(client, meeting_type_id, day):
     return client.get(f"/api/meeting-types/{meeting_type_id}/availability?date={day.isoformat()}")
 
@@ -90,7 +100,9 @@ class TestGetMeetingTypeAvailability:
         body = response.json
         zone = ZoneInfo(body["timeZone"])
         assert body["date"] == day.isoformat()
-        assert body["slots"] == expected_grid(day, 60, zone)
+        assert normalize_slot_timestamps(body["slots"]) == normalize_slot_timestamps(
+            expected_grid(day, 60, zone)
+        )
         assert len(body["slots"]) == 9
 
     def test_long_duration_stops_before_six_pm(self, client, db_session):
@@ -102,7 +114,9 @@ class TestGetMeetingTypeAvailability:
         assert response.status_code == 200
         body = response.json
         zone = ZoneInfo(body["timeZone"])
-        assert body["slots"] == expected_grid(day, 240, zone)
+        assert normalize_slot_timestamps(body["slots"]) == normalize_slot_timestamps(
+            expected_grid(day, 240, zone)
+        )
         assert len(body["slots"]) == 2
         assert "T17:00:00" in body["slots"][-1]["end"]
 

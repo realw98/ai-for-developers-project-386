@@ -191,6 +191,30 @@ describe("booking page", () => {
     expect(screen.getByRole("button", { name: dayButtonName(15) })).toBeDisabled()
   })
 
+  it("uses the API selectable dates to enable calendar days", async () => {
+    const user = userEvent.setup()
+    stubFetch(({ url }) => {
+      if (url === "/api/meeting-types") {
+        return jsonResponse([publicType()])
+      }
+      if (url === "/api/booking-window") {
+        return jsonResponse({
+          ...bookingWindow,
+          selectableDates: ["2026-06-02", "2026-06-04"],
+        })
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    })
+    renderPage()
+
+    await selectFirstType(user)
+
+    expect(screen.getByRole("button", { name: dayButtonName(2) })).toBeEnabled()
+    expect(screen.getByRole("button", { name: dayButtonName(3) })).toBeDisabled()
+    expect(screen.getByRole("button", { name: dayButtonName(4) })).toBeEnabled()
+    expect(screen.getByRole("button", { name: dayButtonName(5) })).toBeDisabled()
+  })
+
   it("loads slots for the selected date and shows them in the owner timezone", async () => {
     const user = userEvent.setup()
     const fetchMock = stubFetch(({ url, query }) => {
