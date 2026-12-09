@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/realw98/ai-for-developers-project-386/compare/v0.2.0...v0.3.0) (2026-12-09)
+
+
+### Features
+
+* guest books a selected slot without overlaps ([#36](https://github.com/realw98/ai-for-developers-project-386/issues/36)) ([405a572](https://github.com/realw98/ai-for-developers-project-386/commit/405a5728ac22eb6bc726b028081ecb44f6a7ed38))
+* guest books a selected slot without overlaps ([#36](https://github.com/realw98/ai-for-developers-project-386/issues/36)) ([a3cfc62](https://github.com/realw98/ai-for-developers-project-386/commit/a3cfc6230cf4ddf47941611ba71bad8a495be93a))
+
 ## [0.2.0](https://github.com/realw98/ai-for-developers-project-386/compare/v0.1.0...v0.2.0) (2026-12-09)
 
 
