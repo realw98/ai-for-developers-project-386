@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/realw98/ai-for-developers-project-386/compare/v0.1.0...v0.2.0) (2026-12-09)
+
+
+### Features
+
+* guest selects meeting type, date and slot ([#42](https://github.com/realw98/ai-for-developers-project-386/issues/42)) ([1462fee](https://github.com/realw98/ai-for-developers-project-386/commit/1462fee8479c740b55353cfb4eb151a1824a21d4))
+
 ## 0.1.0 (2026-12-09)
 
 
