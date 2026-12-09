@@ -4,7 +4,8 @@
   "packages": {
     ".": {
       "changelog-path": "CHANGELOG.md",
-      "version-file": "version.txt"
+      "version-file": "version.txt",
+      "initial-version": "0.1.0"
     }
   }
 }
