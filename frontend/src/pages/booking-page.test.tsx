@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router"
 
 import { client } from "@/generated/client.gen"
+import { AppRoutes } from "@/app/router"
 import type {
   BookingConfirmation,
   BookingWindow,
@@ -11,7 +12,6 @@ import type {
   MeetingTypeAvailability,
   PublicMeetingType,
 } from "@/generated/types.gen"
-import { BookingPage } from "@/pages/booking-page"
 import { Toaster } from "@/components/ui/toast"
 
 const jsonResponse = (body: unknown, status = 200) =>
@@ -93,8 +93,8 @@ function stubFetch(handler: RequestHandler) {
 function renderPage() {
   return render(
     <Toaster>
-      <MemoryRouter>
-        <BookingPage />
+      <MemoryRouter initialEntries={["/booking"]}>
+        <AppRoutes />
       </MemoryRouter>
     </Toaster>,
   )
