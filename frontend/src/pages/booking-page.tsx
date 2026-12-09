@@ -276,6 +276,14 @@ export function BookingPage() {
     setSearchParams({ date: formatPlainDate(day) })
   }
 
+  const handleRetrySlots = () => {
+    if (selectedType === null || selectedDate === null) {
+      return
+    }
+
+    void loadSlots(selectedType.id, formatPlainDate(selectedDate))
+  }
+
   const handleSlotTaken = () => {
     toast.add({ title: SLOT_TAKEN_MESSAGE, type: "warning" })
     setSelectedSlot(null)
@@ -563,11 +571,7 @@ export function BookingPage() {
                     state={slotsState}
                     windowTimeZone={bookingWindow?.timeZone ?? null}
                     onSelectSlot={handleSelectSlot}
-                    onRetry={() => {
-                      if (selectedType !== null && selectedDate !== null) {
-                        void loadSlots(selectedType.id, formatPlainDate(selectedDate))
-                      }
-                    }}
+                    onRetry={handleRetrySlots}
                   />
                 </div>
               </div>
@@ -619,11 +623,7 @@ export function BookingPage() {
                 state={slotsState.kind === "idle" ? { kind: "loading" } : slotsState}
                 windowTimeZone={bookingWindow?.timeZone ?? null}
                 onSelectSlot={handleSelectSlot}
-                onRetry={() => {
-                  if (selectedType !== null && selectedDate !== null) {
-                    void loadSlots(selectedType.id, formatPlainDate(selectedDate))
-                  }
-                }}
+                onRetry={handleRetrySlots}
               />
             )}
           </section>
