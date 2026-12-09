@@ -2,11 +2,11 @@
 
 ## Project Overview
 
-Календарь бронирования звонков: frontend на Typescript 7.0 + React/Vite и backend на Flask. Общее описание функциональности находится в `README.md`
+Календарь бронирования звонков. Общее описание функциональности находится в `README.md`
 
 ## Структура проекта и стек
 
-- Frontend находится в `frontend/` (Vite/React), backend — в `backend/` (Flask/SQLAlchemy); фабрика приложения — `backend/app:create_app`.
+- Frontend находится в `frontend/` (Typescript 7.0/Vite/React), backend — в `backend/` (Python/Flask/SQLAlchemy); фабрика приложения — `backend/app:create_app`.
 - Во frontend используются компоненты shadecn/ui, которые установлены в `frontend/src/components/ui/`, при необходиомсти предлагай доустановить нужные компоненты, вместо того чтобы создавать их с нуля
 - Контракт API описан в TypeSpec в `spec/`; из него генерируется `spec/openapi.yaml`. Frontend SDK генерируется из OpenAPI в `frontend/src/generated/` с настройками из `frontend/openapi-ts.config.ts`. Backend-модели генерируются из той же OpenAPI-спецификации в `backend/app/generated/models.py`.
 
@@ -43,3 +43,7 @@ Use the standard labels `needs-triage`, `needs-info`, `ready-for-agent`, `ready-
 ### Domain docs
 
 Single-context: root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
+
+### Commits
+
+See `docs/agents/git-workflow.md`
