@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateMeetingTypeData, CreateMeetingTypeErrors, CreateMeetingTypeResponses, GetBookingWindowData, GetBookingWindowResponses, GetMeetingTypeAvailabilityData, GetMeetingTypeAvailabilityErrors, GetMeetingTypeAvailabilityResponses, HealthData, HealthResponses, ListOwnerMeetingTypesData, ListOwnerMeetingTypesResponses, ListPublicMeetingTypesData, ListPublicMeetingTypesResponses, RemoveMeetingTypeData, RemoveMeetingTypeErrors, RemoveMeetingTypeResponses } from './types.gen';
+import type { CreateBookingData, CreateBookingErrors, CreateBookingResponses, CreateMeetingTypeData, CreateMeetingTypeErrors, CreateMeetingTypeResponses, GetBookingWindowData, GetBookingWindowResponses, GetMeetingTypeAvailabilityData, GetMeetingTypeAvailabilityErrors, GetMeetingTypeAvailabilityResponses, HealthData, HealthResponses, ListOwnerMeetingTypesData, ListOwnerMeetingTypesResponses, ListPublicMeetingTypesData, ListPublicMeetingTypesResponses, RemoveMeetingTypeData, RemoveMeetingTypeErrors, RemoveMeetingTypeResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
   /**
@@ -22,6 +22,20 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
  * Get the booking window and selectable weekdays
  */
 export const getBookingWindow = <ThrowOnError extends boolean = false>(options?: Options<GetBookingWindowData, ThrowOnError>): RequestResult<GetBookingWindowResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetBookingWindowResponses, unknown, ThrowOnError>({ url: '/booking-window', ...options });
+
+/**
+ * Create a booking
+ *
+ * Revalidates availability and derives the booking end from the meeting type.
+ */
+export const createBooking = <ThrowOnError extends boolean = false>(options: Options<CreateBookingData, ThrowOnError>): RequestResult<CreateBookingResponses, CreateBookingErrors, ThrowOnError> => (options.client ?? client).post<CreateBookingResponses, CreateBookingErrors, ThrowOnError>({
+  url: '/bookings',
+  ...options,
+  headers: {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+});
 
 /**
  * Health check

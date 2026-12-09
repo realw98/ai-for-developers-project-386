@@ -6,7 +6,7 @@ from __future__ import annotations
 from datetime import date as date_aliased
 from enum import Enum
 
-from pydantic import AwareDatetime, BaseModel, Field, conint, constr
+from pydantic import AwareDatetime, BaseModel, EmailStr, Field, conint, constr
 
 
 class AvailableSlot(BaseModel):
@@ -16,6 +16,34 @@ class AvailableSlot(BaseModel):
     end: AwareDatetime = Field(
         ..., description="RFC 3339 timestamp with the owner's local UTC offset."
     )
+
+
+class BookingConfirmation(BaseModel):
+    id: conint(ge=1)
+    meetingTypeName: constr(min_length=1, max_length=120)
+    start: AwareDatetime
+    end: AwareDatetime
+    timeZone: str = Field(
+        ..., description="IANA timezone identifier used by the owner's calendar."
+    )
+
+
+class Code(Enum):
+    SLOT_UNAVAILABLE = 'SLOT_UNAVAILABLE'
+
+
+class BookingConflictError(BaseModel):
+    code: Code
+    message: str = Field(..., description='Human-readable Russian message.')
+
+
+class Code1(Enum):
+    BOOKING_TEMPORARILY_UNAVAILABLE = 'BOOKING_TEMPORARILY_UNAVAILABLE'
+
+
+class BookingTemporarilyUnavailableError(BaseModel):
+    code: Code1
+    message: str = Field(..., description='Human-readable Russian message.')
 
 
 class BookingWindow(BaseModel):
@@ -35,12 +63,26 @@ class BookingWindow(BaseModel):
     )
 
 
-class Code(Enum):
+class CreateBookingRequest(BaseModel):
+    meetingTypeId: conint(ge=1)
+    start: AwareDatetime = Field(
+        ..., description='Exact offset timestamp returned by the availability endpoint.'
+    )
+    guestName: constr(min_length=1, max_length=120) = Field(
+        ..., description='Input is trimmed before validation.'
+    )
+    guestEmail: EmailStr = Field(
+        ...,
+        description='Input is trimmed before validation; the original casing is preserved.\nThe same email address may be used for multiple bookings.',
+    )
+
+
+class Code2(Enum):
     DUPLICATE_MEETING_TYPE_NAME = 'DUPLICATE_MEETING_TYPE_NAME'
 
 
 class DuplicateMeetingTypeNameError(BaseModel):
-    code: Code
+    code: Code2
     message: str = Field(..., description='Human-readable Russian message.')
 
 
@@ -89,12 +131,12 @@ class MeetingTypeAvailability(BaseModel):
     )
 
 
-class Code1(Enum):
+class Code3(Enum):
     MEETING_TYPE_NOT_FOUND = 'MEETING_TYPE_NOT_FOUND'
 
 
 class MeetingTypeNotFoundError(BaseModel):
-    code: Code1
+    code: Code3
     message: str = Field(..., description='Human-readable Russian message.')
 
 
@@ -103,12 +145,12 @@ class MeetingTypeStatus(Enum):
     removed = 'removed'
 
 
-class Code2(Enum):
+class Code4(Enum):
     VALIDATION_ERROR = 'VALIDATION_ERROR'
 
 
 class MeetingTypeValidationError(BaseModel):
-    code: Code2
+    code: Code4
     message: str = Field(..., description='Human-readable Russian message.')
     fieldErrors: list[FieldError] | None = None
 

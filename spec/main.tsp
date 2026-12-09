@@ -148,6 +148,57 @@ model MeetingTypeAvailability {
   slots: AvailableSlot[];
 }
 
+model CreateBookingRequest {
+  @minValue(1)
+  meetingTypeId: int32;
+
+  /** Exact offset timestamp returned by the availability endpoint. */
+  start: offsetDateTime;
+
+  /** Input is trimmed before validation. */
+  @minLength(1)
+  @maxLength(120)
+  guestName: string;
+
+  /**
+   * Input is trimmed before validation; the original casing is preserved.
+   * The same email address may be used for multiple bookings.
+   */
+  @minLength(1)
+  @maxLength(254)
+  @format("email")
+  guestEmail: string;
+}
+
+model BookingConfirmation {
+  @minValue(1)
+  id: int32;
+
+  @minLength(1)
+  @maxLength(120)
+  meetingTypeName: string;
+
+  start: offsetDateTime;
+  end: offsetDateTime;
+
+  /** IANA timezone identifier used by the owner's calendar. */
+  timeZone: string;
+}
+
+@error
+model BookingConflictError {
+  code: "SLOT_UNAVAILABLE";
+  /** Human-readable Russian message. */
+  message: string;
+}
+
+@error
+model BookingTemporarilyUnavailableError {
+  code: "BOOKING_TEMPORARILY_UNAVAILABLE";
+  /** Human-readable Russian message. */
+  message: string;
+}
+
 @route("/health")
 @summary("Health check")
 @get
@@ -202,6 +253,32 @@ op removeMeetingType(@path @minValue(1) id: int32):
   | {
       @statusCode statusCode: 404;
       @body error: MeetingTypeNotFoundError;
+    };
+
+/** Revalidates availability and derives the booking end from the meeting type. */
+@route("/bookings")
+@summary("Create a booking")
+@post
+op createBooking(@body request: CreateBookingRequest):
+  | {
+      @statusCode statusCode: 201;
+      @body booking: BookingConfirmation;
+    }
+  | {
+      @statusCode statusCode: 400;
+      @body error: MeetingTypeValidationError;
+    }
+  | {
+      @statusCode statusCode: 404;
+      @body error: MeetingTypeNotFoundError;
+    }
+  | {
+      @statusCode statusCode: 409;
+      @body error: BookingConflictError;
+    }
+  | {
+      @statusCode statusCode: 503;
+      @body error: BookingTemporarilyUnavailableError;
     };
 
 /** Slots exclude overlaps with existing meetings of any type. */

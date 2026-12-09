@@ -15,6 +15,33 @@ export type AvailableSlot = {
   end: string;
 };
 
+export type BookingConfirmation = {
+  id: number;
+  meetingTypeName: string;
+  start: string;
+  end: string;
+  /**
+   * IANA timezone identifier used by the owner's calendar.
+   */
+  timeZone: string;
+};
+
+export type BookingConflictError = {
+  code: 'SLOT_UNAVAILABLE';
+  /**
+   * Human-readable Russian message.
+   */
+  message: string;
+};
+
+export type BookingTemporarilyUnavailableError = {
+  code: 'BOOKING_TEMPORARILY_UNAVAILABLE';
+  /**
+   * Human-readable Russian message.
+   */
+  message: string;
+};
+
 export type BookingWindow = {
   /**
    * IANA timezone identifier used by the owner's calendar.
@@ -32,6 +59,23 @@ export type BookingWindow = {
    * Monday through Friday in the booking window, regardless of slot availability.
    */
   selectableDates: Array<string>;
+};
+
+export type CreateBookingRequest = {
+  meetingTypeId: number;
+  /**
+   * Exact offset timestamp returned by the availability endpoint.
+   */
+  start: string;
+  /**
+   * Input is trimmed before validation.
+   */
+  guestName: string;
+  /**
+   * Input is trimmed before validation; the original casing is preserved.
+   * The same email address may be used for multiple bookings.
+   */
+  guestEmail: string;
 };
 
 export type CreateMeetingTypeRequest = {
@@ -136,6 +180,43 @@ export type GetBookingWindowResponses = {
 };
 
 export type GetBookingWindowResponse = GetBookingWindowResponses[keyof GetBookingWindowResponses];
+
+export type CreateBookingData = {
+  body: CreateBookingRequest;
+  path?: never;
+  query?: never;
+  url: '/bookings';
+};
+
+export type CreateBookingErrors = {
+  /**
+   * The server could not understand the request due to invalid syntax.
+   */
+  400: MeetingTypeValidationError;
+  /**
+   * The server cannot find the requested resource.
+   */
+  404: MeetingTypeNotFoundError;
+  /**
+   * The request conflicts with the current state of the server.
+   */
+  409: BookingConflictError;
+  /**
+   * Service unavailable.
+   */
+  503: BookingTemporarilyUnavailableError;
+};
+
+export type CreateBookingError = CreateBookingErrors[keyof CreateBookingErrors];
+
+export type CreateBookingResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: BookingConfirmation;
+};
+
+export type CreateBookingResponse = CreateBookingResponses[keyof CreateBookingResponses];
 
 export type HealthData = {
   body?: never;

@@ -16,6 +16,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BookingWindow'
+  /bookings:
+    post:
+      operationId: createBooking
+      summary: Create a booking
+      description: Revalidates availability and derives the booking end from the meeting type.
+      parameters: []
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingConfirmation'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingTypeValidationError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingTypeNotFoundError'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingConflictError'
+        '503':
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingTemporarilyUnavailableError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBookingRequest'
   /health:
     get:
       operationId: health
@@ -163,6 +206,58 @@ components:
           type: string
           format: date-time
           description: RFC 3339 timestamp with the owner's local UTC offset.
+    BookingConfirmation:
+      type: object
+      required:
+        - id
+        - meetingTypeName
+        - start
+        - end
+        - timeZone
+      properties:
+        id:
+          type: integer
+          format: int32
+          minimum: 1
+        meetingTypeName:
+          type: string
+          minLength: 1
+          maxLength: 120
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        timeZone:
+          type: string
+          description: IANA timezone identifier used by the owner's calendar.
+    BookingConflictError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          enum:
+            - SLOT_UNAVAILABLE
+        message:
+          type: string
+          description: Human-readable Russian message.
+    BookingTemporarilyUnavailableError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          enum:
+            - BOOKING_TEMPORARILY_UNAVAILABLE
+        message:
+          type: string
+          description: Human-readable Russian message.
     BookingWindow:
       type: object
       required:
@@ -188,6 +283,35 @@ components:
             type: string
             format: date
           description: Monday through Friday in the booking window, regardless of slot availability.
+    CreateBookingRequest:
+      type: object
+      required:
+        - meetingTypeId
+        - start
+        - guestName
+        - guestEmail
+      properties:
+        meetingTypeId:
+          type: integer
+          format: int32
+          minimum: 1
+        start:
+          type: string
+          format: date-time
+          description: Exact offset timestamp returned by the availability endpoint.
+        guestName:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Input is trimmed before validation.
+        guestEmail:
+          type: string
+          minLength: 1
+          maxLength: 254
+          format: email
+          description: |-
+            Input is trimmed before validation; the original casing is preserved.
+            The same email address may be used for multiple bookings.
     CreateMeetingTypeRequest:
       type: object
       required:
