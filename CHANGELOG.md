@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/realw98/ai-for-developers-project-386/compare/v0.5.0...v0.6.0) (2026-12-10)
+
+
+### Features
+
+* **deploy:** prepare Render deployment ([1d27992](https://github.com/realw98/ai-for-developers-project-386/commit/1d27992a0f2af3fb23673aa544db744e9e188e89))
+
 ## [0.5.0](https://github.com/realw98/ai-for-developers-project-386/compare/v0.4.0...v0.5.0) (2026-12-09)
 
 
