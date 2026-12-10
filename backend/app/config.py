@@ -8,7 +8,6 @@ DB_PATH = (
 )
 
 class Config:
-    SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-secret")
     DATABASE_URL = os.getenv(
         "DATABASE_URL",
         f"sqlite:///{DB_PATH}",

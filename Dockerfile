@@ -21,7 +21,7 @@ WORKDIR /app/backend
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-ARG UV_VERSION
+ARG UV_VERSION=0.13.12
 RUN pip install --no-cache-dir "uv==${UV_VERSION}"
 
 COPY backend/pyproject.toml backend/uv.lock ./
@@ -38,9 +38,9 @@ RUN mkdir -p /data
 
 ENV DATABASE_URL=sqlite:////data/app.db
 
-EXPOSE 8000
+EXPOSE 10000
 
 CMD ["sh", "-c", \
   "uv run alembic upgrade head && \
-   uv run gunicorn --bind 0.0.0.0:8000 \
+   exec uv run gunicorn --bind 0.0.0.0:${PORT:-10000} \
    --workers 1 --threads 2 'app:create_app()'"]

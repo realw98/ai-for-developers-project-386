@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: realw98-calendar-app
+    runtime: docker
+    region: frankfurt
+    plan: free
+    branch: main
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite:////data/app.db
