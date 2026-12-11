@@ -32,3 +32,19 @@ jobs:
 
       - name: Run all quality gates
         run: make check
+
+      - name: Check generated artifacts are up to date
+        run: |
+          if ! git diff --quiet -- spec/openapi.yaml frontend/src/generated backend/app/generated/models.py; then
+            echo "::error::Generated artifacts are stale. Regenerate them locally with 'make build' and commit the updated files."
+            git diff -- spec/openapi.yaml frontend/src/generated backend/app/generated/models.py
+            exit 1
+          fi
+
+      - name: Install Playwright browser with system dependencies
+        working-directory: frontend
+        run: pnpm test:e2e:install --with-deps
+
+      - name: Run E2E tests
+        working-directory: frontend
+        run: pnpm test:e2e
