@@ -28,7 +28,10 @@ jobs:
           version: 2026.12.3
 
       - name: Install project dependencies
-        run: make install-frontend install-backend
+        # install-spec is explicit: make check needs the spec toolchain
+        # (tsp), and CI must not rely on pnpm installing the whole
+        # workspace as a side effect of installing frontend deps.
+        run: make install-frontend install-backend install-spec
 
       - name: Run all quality gates
         run: make check
