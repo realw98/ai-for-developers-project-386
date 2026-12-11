@@ -35,6 +35,16 @@ jobs:
 
       - name: Check generated artifacts are up to date
         run: |
+          # Guard the guard: each artifact path must resolve to tracked
+          # content. git diff accepts non-matching pathspecs with exit 0,
+          # so a typo'd or moved path would make the check below silently
+          # pass while checking nothing.
+          for artifact in spec/openapi.yaml frontend/src/generated backend/app/generated/models.py; do
+            if ! git ls-files --error-unmatch -- "$artifact" >/dev/null 2>&1; then
+              echo "::error::Artifact path '$artifact' is not tracked in git. The freshness check would match nothing; fix the pathspec in this step."
+              exit 1
+            fi
+          done
           # Intent-to-add registers newly generated (untracked) files so
           # git diff catches them alongside modifications.
           git add --intent-to-add -- spec/openapi.yaml frontend/src/generated backend/app/generated/models.py
