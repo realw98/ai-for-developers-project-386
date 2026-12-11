@@ -58,9 +58,7 @@ jobs:
           fi
 
       - name: Install Playwright browser with system dependencies
-        working-directory: frontend
-        run: pnpm test:e2e:install --with-deps
+        run: make install-e2e-deps
 
       - name: Run E2E tests
-        working-directory: frontend
-        run: pnpm test:e2e
+        run: make test-e2e

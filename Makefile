@@ -1,4 +1,5 @@
 .PHONY: install install-mise install-frontend install-backend install-spec install-hooks \
+	install-e2e install-e2e-deps \
 	dev dev-frontend dev-backend \
 	build build-frontend build-openapi build-frontend-sdk build-backend-sdk \
 	test test-frontend test-backend test-e2e \
@@ -28,6 +29,14 @@ install-backend:
 install-spec:
 	@echo "===> Install spec dependencies"
 	cd $(SPEC_DIR) && pnpm install --frozen-lockfile
+
+install-e2e:
+	@echo "===> Install Playwright browser"
+	cd $(FRONTEND_DIR) && pnpm test:e2e:install
+
+install-e2e-deps:
+	@echo "===> Install Playwright browser with system dependencies"
+	cd $(FRONTEND_DIR) && pnpm test:e2e:install --with-deps
 
 install: install-mise install-frontend install-backend install-spec install-hooks
 	@echo "===> Installation complete"
