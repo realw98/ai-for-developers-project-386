@@ -3,6 +3,10 @@ import { defineConfig } from "@playwright/test"
 export default defineConfig({
   testDir: "./e2e",
   reporter: "list",
+  // Every spec shares one backend and one SQLite database, and bookings
+  // consume owner-wide availability. Parallel workers would race for the
+  // same wall-clock slots, so tests must run sequentially.
+  workers: 1,
   use: {
     baseURL: "http://127.0.0.1:5173",
     browserName: "chromium",

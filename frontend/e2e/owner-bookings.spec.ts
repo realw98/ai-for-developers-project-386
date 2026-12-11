@@ -71,7 +71,9 @@ test("a guest booking appears in the owner's upcoming list", async ({ page, requ
 
   await expect(page.getByRole("heading", { level: 1, name: "Предстоящие встречи" })).toBeVisible()
 
-  const bookingCard = page.locator("li").filter({ hasText: "Иван Петров" })
+  // Scope by the unique meeting type name: the shared backend keeps
+  // bookings from earlier specs, so the guest name is not unique.
+  const bookingCard = page.locator("li").filter({ hasText: name })
   await expect(bookingCard).toBeVisible()
   await expect(bookingCard.getByText(name, { exact: true })).toBeVisible()
   await expect(bookingCard.getByText("Иван Петров · ivan@example.com")).toBeVisible()
@@ -134,7 +136,9 @@ test("deleting the type keeps its booking in the owner list", async ({ page, req
   // The booked meeting stays in the agenda and is marked as a removed type.
   await page.getByRole("link", { name: "Предстоящие встречи" }).click()
 
-  const bookingCard = page.locator("li").filter({ hasText: "Мария Сидорова" })
+  // Scoped by the unique meeting type name, like the test above:
+  // bookings from earlier specs share this backend too.
+  const bookingCard = page.locator("li").filter({ hasText: name })
   await expect(bookingCard.getByText(name, { exact: true })).toBeVisible()
   await expect(bookingCard.getByText("Мария Сидорова · maria@example.com")).toBeVisible()
   await expect(bookingCard.getByText(slotLabel)).toBeVisible()

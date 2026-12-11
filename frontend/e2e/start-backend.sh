@@ -9,6 +9,7 @@ e2e_db="${E2E_DB_PATH:-/tmp/opencode/calendar-e2e.db}"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 backend_dir="$(cd "$script_dir/../../backend" && pwd)"
 
+mkdir -p "$(dirname "$e2e_db")"
 rm -f "$e2e_db"
 
 export DATABASE_URL="sqlite:///$e2e_db"
