@@ -1,6 +1,13 @@
-.PHONY: install install-frontend install-backend install-hooks dev dev-frontend \
-	dev-backend lint lint-frontend format-frontend check-format-frontend check \
-	check-dockerfile check-agent-config check-vulnerabilities check-secrets
+.PHONY: install install-mise install-frontend install-backend install-spec install-hooks \
+	install-e2e install-e2e-deps \
+	dev dev-frontend dev-backend \
+	build build-frontend build-openapi build-frontend-sdk build-backend-sdk \
+	test test-frontend test-backend test-e2e \
+	lint lint-frontend lint-backend \
+	fix-lint fix-lint-frontend fix-lint-backend \
+	format-frontend check-format-frontend \
+	check check-spec check-dockerfile check-agent-config check-vulnerabilities check-secrets \
+	migrate build-docker run-docker
 
 FRONTEND_DIR := frontend
 BACKEND_DIR := backend
@@ -22,6 +29,14 @@ install-backend:
 install-spec:
 	@echo "===> Install spec dependencies"
 	cd $(SPEC_DIR) && pnpm install --frozen-lockfile
+
+install-e2e:
+	@echo "===> Install Playwright browser"
+	cd $(FRONTEND_DIR) && pnpm test:e2e:install
+
+install-e2e-deps:
+	@echo "===> Install Playwright browser with system dependencies"
+	cd $(FRONTEND_DIR) && pnpm test:e2e:install --with-deps
 
 install: install-mise install-frontend install-backend install-spec install-hooks
 	@echo "===> Installation complete"
@@ -79,6 +94,10 @@ test-frontend:
 test-backend:
 	@echo "===> Running backend tests"
 	cd $(BACKEND_DIR) && uv run pytest
+
+test-e2e:
+	@echo "===> Running frontend E2E tests"
+	cd $(FRONTEND_DIR) && pnpm test:e2e
 
 test: test-frontend test-backend
 

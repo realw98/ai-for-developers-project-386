@@ -89,10 +89,10 @@ make test          # unit-тесты frontend и backend
 Playwright E2E (Chromium) поднимает backend с изолированной временной SQLite-БД и dev-сервер frontend:
 
 ```bash
-cd frontend
-pnpm test:e2e:install   # один раз, установка браузера
-pnpm test:e2e
+make test-e2e
 ```
+
+Перед первым запуском один раз установи браузер: `make install-e2e`.
 
 E2E не входит в локальный `make check`. Если на портах 5000/5173 уже работают dev-серверы, они будут переиспользованы без изоляции БД.
 
@@ -102,7 +102,7 @@ E2E не входит в локальный `make check`. Если на порт
 
 1. `make check` — те же проверки, что и локально.
 2. Проверка актуальности генерируемых файлов: после генерации в `make check` сравнивается Git diff для `spec/openapi.yaml`, `frontend/src/generated/` и `backend/app/generated/models.py`. Если любой из них изменился, CI завершается ошибкой и показывает diff — обновите артефакты локально через `make build` и закоммитьте их.
-3. E2E-тесты: Chromium устанавливается вместе с системными зависимостями (`pnpm test:e2e:install --with-deps`), затем из `frontend/` запускается `pnpm test:e2e`.
+3. E2E-тесты: Chromium устанавливается вместе с системными зависимостями (`make install-e2e-deps`), затем запускается `make test-e2e`.
 
 ### Релизы
 
