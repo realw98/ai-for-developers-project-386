@@ -101,8 +101,8 @@ E2E не входит в локальный `make check`. Если на порт
 Воркфлоу [quality-gates](.github/workflows/quality-gates.yml) запускается на каждый push и pull request и выполняет три стадии:
 
 1. `make check` — те же проверки, что и локально.
-2. E2E-тесты: Chromium устанавливается вместе с системными зависимостями (`pnpm test:e2e:install --with-deps`), затем из `frontend/` запускается `pnpm test:e2e`.
-3. Проверка актуальности генерируемых файлов: после генерации в `make check` сравнивается Git diff для `spec/openapi.yaml`, `frontend/src/generated/` и `backend/app/generated/models.py`. Если любой из них изменился, CI завершается ошибкой и показывает diff — обновите артефакты локально через `make build` и закоммитьте их.
+2. Проверка актуальности генерируемых файлов: после генерации в `make check` сравнивается Git diff для `spec/openapi.yaml`, `frontend/src/generated/` и `backend/app/generated/models.py`. Если любой из них изменился, CI завершается ошибкой и показывает diff — обновите артефакты локально через `make build` и закоммитьте их.
+3. E2E-тесты: Chromium устанавливается вместе с системными зависимостями (`pnpm test:e2e:install --with-deps`), затем из `frontend/` запускается `pnpm test:e2e`.
 
 ### Релизы
 

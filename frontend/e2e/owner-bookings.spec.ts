@@ -136,7 +136,9 @@ test("deleting the type keeps its booking in the owner list", async ({ page, req
   // The booked meeting stays in the agenda and is marked as a removed type.
   await page.getByRole("link", { name: "Предстоящие встречи" }).click()
 
-  const bookingCard = page.locator("li").filter({ hasText: "Мария Сидорова" })
+  // Scoped by the unique meeting type name, like the test above:
+  // bookings from earlier specs share this backend too.
+  const bookingCard = page.locator("li").filter({ hasText: name })
   await expect(bookingCard.getByText(name, { exact: true })).toBeVisible()
   await expect(bookingCard.getByText("Мария Сидорова · maria@example.com")).toBeVisible()
   await expect(bookingCard.getByText(slotLabel)).toBeVisible()

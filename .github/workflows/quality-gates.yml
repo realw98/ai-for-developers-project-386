@@ -35,6 +35,9 @@ jobs:
 
       - name: Check generated artifacts are up to date
         run: |
+          # Intent-to-add registers newly generated (untracked) files so
+          # git diff catches them alongside modifications.
+          git add --intent-to-add -- spec/openapi.yaml frontend/src/generated backend/app/generated/models.py
           if ! git diff --quiet -- spec/openapi.yaml frontend/src/generated backend/app/generated/models.py; then
             echo "::error::Generated artifacts are stale. Regenerate them locally with 'make build' and commit the updated files."
             git diff -- spec/openapi.yaml frontend/src/generated backend/app/generated/models.py
