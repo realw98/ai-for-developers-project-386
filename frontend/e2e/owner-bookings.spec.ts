@@ -71,7 +71,9 @@ test("a guest booking appears in the owner's upcoming list", async ({ page, requ
 
   await expect(page.getByRole("heading", { level: 1, name: "Предстоящие встречи" })).toBeVisible()
 
-  const bookingCard = page.locator("li").filter({ hasText: "Иван Петров" })
+  // Scope by the unique meeting type name: the shared backend keeps
+  // bookings from earlier specs, so the guest name is not unique.
+  const bookingCard = page.locator("li").filter({ hasText: name })
   await expect(bookingCard).toBeVisible()
   await expect(bookingCard.getByText(name, { exact: true })).toBeVisible()
   await expect(bookingCard.getByText("Иван Петров · ivan@example.com")).toBeVisible()
